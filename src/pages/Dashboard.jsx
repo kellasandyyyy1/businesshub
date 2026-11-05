@@ -6,11 +6,11 @@ import InstallBanner from '../components/InstallBanner'
 import PeriodSummary from '../components/common/PeriodSummary'
 import PeriodSwitcher from '../components/common/PeriodSwitcher'
 import { usePeriod } from '../context/PeriodContext'
-import { formatCurrency, percentChange } from '../lib/format'
+import { formatAmount, formatCurrency, percentChange } from '../lib/format'
 import useDashboardData from '../hooks/useDashboardData'
 import useSettings from '../hooks/useSettings'
 import HealthScore from '../components/dashboard/HealthScore'
-import MetricCard from '../components/dashboard/MetricCard'
+import StatCard from '../components/dashboard/StatCard'
 import NeedsAttention from '../components/dashboard/NeedsAttention'
 import RecentTransactions from '../components/dashboard/RecentTransactions'
 import RevenueExpenseChart from '../components/dashboard/RevenueExpenseChart'
@@ -27,9 +27,11 @@ export default function Dashboard() {
 
   if (!data) return <div className="bfh-page" />
 
-  const { metrics, series, health, attention, recent, categoryIcons } = data
+  const { metrics, series, sparks, health, attention, recent, categoryIcons } = data
   const periodLabel = `Last ${period.name}`
   const money = (v) => formatCurrency(v, symbol)
+  // The card figures shorten (₱234.6K); the dots' tooltips give the full amount.
+  const compact = (v) => formatAmount(v, symbol)
   const { revenue, expenses, netProfit } = metrics
   const empty = revenue === 0 && expenses === 0
 
@@ -94,44 +96,41 @@ export default function Dashboard() {
         )
       ) : (
         <>
-          <div className="bfh-block bfh-metrics">
-            <MetricCard
+          <div className="bfh-block bfh-stats">
+            <StatCard
               label="Cash balance"
-              value={metrics.cashBalance}
-              previous={metrics.prevCashBalance}
+              value={compact(metrics.cashBalance)}
               // A balance is compared against where it opened, not against a
-              // matching window of its own.
+              // matching window of its own. Revenue, expenses and profit already
+              // say how the period went, so this arrow keeps no colour.
+              delta={{ value: percentChange(metrics.cashBalance, metrics.prevCashBalance), quiet: true }}
               context={metrics.prevCashBalance ? 'vs start of period' : 'cleared money on hand'}
               to="/cashflow"
-              symbol={symbol}
-              // Revenue, expenses and profit already say how the period went;
-              // a fourth coloured mark would only repeat them.
-              quiet
+              spark={{ points: sparks.cashBalance, kind: 'level', format: money }}
             />
-            <MetricCard
+            <StatCard
               label="Revenue"
-              value={revenue}
-              previous={metrics.prevRevenue}
+              value={compact(revenue)}
+              delta={{ value: percentChange(revenue, metrics.prevRevenue), goodWhen: 'up' }}
               context={metricContext({ previous: metrics.prevRevenue, period })}
               to="/income"
-              symbol={symbol}
+              spark={{ points: sparks.revenue, kind: 'flow', format: money }}
             />
-            <MetricCard
+            <StatCard
               label="Expenses"
-              value={expenses}
-              previous={metrics.prevExpenses}
+              value={compact(expenses)}
+              delta={{ value: percentChange(expenses, metrics.prevExpenses), goodWhen: 'down' }}
               context={metricContext({ previous: metrics.prevExpenses, period })}
               to="/expenses"
-              symbol={symbol}
-              goodWhen="down"
+              spark={{ points: sparks.expenses, kind: 'flow', format: money }}
             />
-            <MetricCard
+            <StatCard
               label="Net profit"
-              value={netProfit}
-              previous={metrics.prevNetProfit}
+              value={compact(netProfit)}
+              delta={{ value: percentChange(netProfit, metrics.prevNetProfit), goodWhen: 'up' }}
               context={metricContext({ previous: metrics.prevNetProfit, period })}
               to="/reports"
-              symbol={symbol}
+              spark={{ points: sparks.netProfit, kind: 'level', format: money }}
             />
           </div>
 

@@ -5,6 +5,7 @@ import { BUSINESS_PROFILE, ofProfile } from '../db/queries'
 import { usePeriod } from '../context/PeriodContext'
 import { PERIOD_WORD, budgetWindow, budgetsForTotals, inBudget } from '../lib/budget'
 import { daysBetween, formatDayMonth, formatMonth, shiftDays } from '../lib/format'
+import { incomeByDay, runningBalance, spendByDay } from '../lib/sparkline'
 
 /** Built before the profile split, so it reads the business side. */
 const inProfile = ofProfile(BUSINESS_PROFILE)
@@ -165,6 +166,16 @@ export function useDashboardData() {
       return { label: bucket.label, revenue: sumBy(rows, 'income'), expenses: sumBy(rows, 'expense') }
     })
 
+    // ---- Stat card dots: each figure day by day, up to today -----------------
+    const sparkEnd = endDate < today ? endDate : today
+    const operating = current.filter(isOperating)
+    const sparks = {
+      cashBalance: runningBalance(cleared(current), startDate, sparkEnd, openingBalance),
+      revenue: incomeByDay(operating, startDate, sparkEnd),
+      expenses: spendByDay(operating, startDate, sparkEnd),
+      netProfit: runningBalance(operating, startDate, sparkEnd),
+    }
+
     // ---- Receivables ------------------------------------------------------
     const openInvoices = invoices.filter((i) => i.status !== 'paid' && i.status !== 'draft')
     const overdueInvoices = openInvoices
@@ -250,6 +261,7 @@ export function useDashboardData() {
         prevNetProfit: prevRevenue - prevExpenses,
       },
       series,
+      sparks,
       health,
       attention,
       recent,

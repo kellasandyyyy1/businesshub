@@ -2,6 +2,199 @@
    Dashboard
    ========================================================================== */
 
+/* ---- Section 1, stat cards ------------------------------------------------
+   Two wide cards a row, so the figure and its dot chart sit side by side; four
+   a row once the screen is wide enough for that to still hold. Each card
+   switches its own layout by its own width (a container query), so a narrow
+   card puts the chart under the figure instead of squeezing both. */
+
+.bfh-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+@media (min-width: 1600px) {
+  .bfh-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .bfh-stats {
+    gap: 8px;
+  }
+}
+
+.bfh-statcard {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+  padding: 18px 18px 18px 20px;
+  border: var(--hairline) solid var(--b);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-sans);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow var(--duration-shadow) var(--ease-out-soft),
+    transform var(--duration-transform) var(--ease-out-soft),
+    border-color var(--duration-theme) var(--ease-out-soft);
+}
+.bfh-statcard:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+.bfh-statcard:active {
+  transform: scale(0.99);
+}
+.bfh-statcard:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.bfh-statcard__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bfh-statcard__title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The round arrow says the card goes somewhere; it fills on hover. */
+.bfh-statcard__go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: var(--hairline) solid var(--b);
+  border-radius: 50%;
+  background: var(--surface-fill);
+  color: var(--ink2);
+  transition:
+    background-color var(--duration-micro) var(--ease-out-soft),
+    color var(--duration-micro) var(--ease-out-soft),
+    transform 200ms var(--ease-out-soft);
+}
+.bfh-statcard:hover .bfh-statcard__go {
+  border-color: var(--invert-bg);
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+  transform: rotate(0.001deg) translate(1px, -1px);
+}
+
+.bfh-statcard__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bfh-statcard__numbers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bfh-statcard__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.bfh-statcard__value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.bfh-statcard__context {
+  overflow: hidden;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  color: var(--ink2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The dots take the card's full width when they sit below the figure. */
+.bfh-dots {
+  display: block;
+  min-width: 0;
+  line-height: 0;
+}
+.bfh-dots__col:hover circle {
+  opacity: 0.7;
+}
+
+/* Wide enough: figure on the left, a fixed-width dot chart on the right,
+   both sitting on the card's bottom edge, as the reference lays them out. */
+@container (min-width: 300px) {
+  .bfh-statcard__foot {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .bfh-statcard__value {
+    font-size: 34px;
+  }
+  .bfh-dots {
+    flex: none;
+    width: 112px;
+  }
+}
+
+/* A phone's half-width card: smaller arrow and type, everything still in. */
+@container (max-width: 200px) {
+  .bfh-statcard__go {
+    width: 32px;
+    height: 32px;
+  }
+  .bfh-statcard__title {
+    font-size: var(--fs-small);
+  }
+  .bfh-statcard__value {
+    font-size: 21px;
+  }
+  .bfh-statcard__context {
+    font-size: var(--fs-caption);
+    white-space: normal;
+  }
+}
+@media (max-width: 767px) {
+  .bfh-statcard {
+    gap: 14px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+  }
+}
+
 /* ---- Section 1, key metrics --------------------------------------------- */
 
 .bfh-metrics {

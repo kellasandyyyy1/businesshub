@@ -6,7 +6,7 @@ import BarChart from '../../components/common/BarChart'
 import BreakdownCard, { BreakdownRow } from '../../components/common/BreakdownCard'
 import LedgerTable from '../../components/common/LedgerTable'
 import { StatusCell } from '../../components/common/TxList'
-import MetricCard from '../../components/common/MetricCard'
+import StatCard from '../../components/dashboard/StatCard'
 import PeriodSummary from '../../components/common/PeriodSummary'
 import PeriodSwitcher from '../../components/common/PeriodSwitcher'
 import GoalsStrip from '../../components/personal/GoalsStrip'
@@ -17,6 +17,7 @@ import useSettings from '../../hooks/useSettings'
 import { formatCurrency, formatDate, formatPercent, percentChange } from '../../lib/format'
 import { buildSeries, groupTotals, inRange, periodBounds } from '../../lib/ledger'
 import { personalMetrics } from '../../lib/personal'
+import { incomeByDay, runningAverage, runningSavingsRate, spendByDay } from '../../lib/sparkline'
 import { amountLabel } from '../../lib/txDisplay'
 
 const RECENT = 8
@@ -56,6 +57,20 @@ export default function PersonalDashboard() {
     () => buildSeries(rows.filter((r) => r.type === 'expense'), periodId, bounds),
     [rows, periodId, bounds],
   )
+
+  // Each stat card's figure, day by day across the window, up to today.
+  const sparks = useMemo(() => {
+    const end = bounds.to < today ? bounds.to : today
+    const spent = spendByDay(rows, bounds.from, end)
+    return {
+      income: incomeByDay(rows, bounds.from, end),
+      spent,
+      savingsRate: runningSavingsRate(rows, bounds.from, end),
+      // The running average, which is what "daily spending" is, so it is
+      // not the Spent card's dots a second time.
+      dailyAverage: runningAverage(spent),
+    }
+  }, [rows, bounds.from, bounds.to, today])
 
   const breakdown = useMemo(
     () =>
@@ -183,20 +198,24 @@ export default function PersonalDashboard() {
       {!empty && (
         <>
           <div className="bfh-block">
-            <div className="bfh-metrics">
-              <MetricCard
+            <div className="bfh-stats">
+              <StatCard
                 label="Income"
                 value={money(income)}
                 delta={{ value: percentChange(income, previousIncome), goodWhen: 'up' }}
                 context={versus(previousIncome)}
+                to="/personal/income"
+                spark={{ points: sparks.income, kind: 'flow', format: money }}
               />
-              <MetricCard
+              <StatCard
                 label="Spent"
                 value={money(expenses)}
                 delta={{ value: percentChange(expenses, previousExpenses), goodWhen: 'down' }}
                 context={versus(previousExpenses)}
+                to="/personal/expenses"
+                spark={{ points: sparks.spent, kind: 'flow', format: money }}
               />
-              <MetricCard
+              <StatCard
                 label="Savings rate"
                 value={savingsRate === null ? 'N/A' : `${Math.round(savingsRate)}%`}
                 delta={{ value: rateChange, goodWhen: 'up', format: 'points' }}
@@ -207,14 +226,18 @@ export default function PersonalDashboard() {
                       ? 'of your income kept'
                       : versus(previousIncome)
                 }
+                to="/personal/reports"
+                spark={{ points: sparks.savingsRate, kind: 'level', format: (v) => `${Math.round(v)}% kept so far` }}
               />
-              <MetricCard
+              <StatCard
                 label="Daily spending"
                 value={money(expenses / period.days)}
                 // Same days in both windows, so this moves exactly as Spent
                 // does; the arrow stays, the colour would only repeat it.
                 delta={{ value: percentChange(expenses, previousExpenses), goodWhen: 'down', quiet: true }}
                 context={previousExpenses ? 'a day, vs before' : 'average per day'}
+                to="/personal/expenses"
+                spark={{ points: sparks.dailyAverage, kind: 'level', format: (v) => `${money(v)} a day so far` }}
               />
             </div>
           </div>
