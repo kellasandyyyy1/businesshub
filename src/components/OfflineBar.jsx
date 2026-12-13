@@ -1,4 +1,4 @@
-import { IconWifiOff } from '@tabler/icons-react'
+import { IconWifiOff } from './icons'
 import { useEffect, useState } from 'react'
 
 /**

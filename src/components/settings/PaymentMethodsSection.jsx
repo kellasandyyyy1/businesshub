@@ -1,4 +1,4 @@
-import { IconCheck, IconPencil, IconPlus, IconTrash, IconX } from '@tabler/icons-react'
+import { IconCheck, IconPencil, IconPlus, IconTrash, IconX } from '../icons'
 import { useState } from 'react'
 
 import PaymentMethodIcon from '../PaymentMethodIcon'

@@ -8,7 +8,8 @@ import {
   IconTargetArrow,
   IconTrendingDown,
   IconTrendingUp,
-} from '@tabler/icons-react'
+  IconWallet,
+} from './icons'
 import { useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 
@@ -21,6 +22,7 @@ import useFocusTrap from '../hooks/useFocusTrap'
 const BUSINESS_ITEMS = [
   { to: '/income', label: 'Income', icon: IconTrendingUp },
   { to: '/expenses', label: 'Expenses', icon: IconTrendingDown },
+  { to: '/wallet', label: 'Wallet', icon: IconWallet },
   { to: '/budgets', label: 'Budgets', icon: IconTargetArrow },
   { to: '/cashflow', label: 'Cash Flow', icon: IconChartArea },
   { to: '/reports', label: 'Reports', icon: IconReportAnalytics },
@@ -32,6 +34,7 @@ const BUSINESS_ITEMS = [
 const PERSONAL_ITEMS = [
   { to: '/personal/income', label: 'Income', icon: IconTrendingUp },
   { to: '/personal/expenses', label: 'Expenses', icon: IconTrendingDown },
+  { to: '/wallet', label: 'Wallet', icon: IconWallet },
   { to: '/personal/budgets', label: 'Budgets', icon: IconChartPie },
   { to: '/personal/reports', label: 'Reports', icon: IconReportAnalytics },
   { to: '/settings', label: 'Settings', icon: IconSettings },

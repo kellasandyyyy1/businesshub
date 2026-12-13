@@ -9,7 +9,7 @@ import {
   IconTrendingDown,
   IconUser,
   IconX,
-} from '@tabler/icons-react'
+} from '../icons'
 import { useEffect, useState } from 'react'
 
 import { categoryIcon } from '../../config/categoryIcons'

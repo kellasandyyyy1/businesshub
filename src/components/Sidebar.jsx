@@ -4,7 +4,7 @@ import {
   IconLayoutGrid,
   IconPlus,
   IconSettings,
-} from '@tabler/icons-react'
+} from './icons'
 import { NavLink, useNavigate } from 'react-router-dom'
 
 import { navGroupsFor } from '../config/nav'
@@ -37,13 +37,17 @@ function NavItem({ item, badgeCount, onNavigate }) {
       title={item.label}
       onClick={onNavigate}
     >
-      <span className="bfh-nav__dot" aria-hidden="true" />
-      <Icon className="bfh-nav__icon" size={16} stroke={1.5} aria-hidden="true" />
-      <span className="bfh-nav__text">{item.label}</span>
-      {showBadge && (
-        <span className="bfh-badge" aria-label={`${badgeCount} overdue`}>
-          {badgeCount}
-        </span>
+      {({ isActive }) => (
+        <>
+          <span className="bfh-nav__dot" aria-hidden="true" />
+          <Icon className="bfh-nav__icon" size={16} stroke={1.5} filled={isActive} aria-hidden="true" />
+          <span className="bfh-nav__text">{item.label}</span>
+          {showBadge && (
+            <span className="bfh-badge" aria-label={`${badgeCount} overdue`}>
+              {badgeCount}
+            </span>
+          )}
+        </>
       )}
     </NavLink>
   )

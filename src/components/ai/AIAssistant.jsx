@@ -1,16 +1,15 @@
 import {
-  IconArrowRight,
   IconArrowUp,
   IconBuilding,
+  IconCornerDownRight,
   IconMessagePlus,
   IconLoader2,
   IconMicrophone,
   IconMicrophoneOff,
   IconPlayerStopFilled,
-  IconSparkles,
   IconUser,
   IconX,
-} from '@tabler/icons-react'
+} from '../icons'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -50,6 +49,7 @@ import { appMapForPrompt, findEntry } from '../../lib/appMap'
 import { showMe } from '../../lib/showMe'
 import { useIsMobile } from '../../hooks/useMediaQuery'
 import useFocusTrap from '../../hooks/useFocusTrap'
+import useGreeting from '../../hooks/useGreeting'
 import useSettings from '../../hooks/useSettings'
 import useSpeechRecognition from '../../hooks/useSpeechRecognition'
 
@@ -334,28 +334,28 @@ const ERROR_NOTE = {
   INVALID_KEY: 'The assistant is not set up correctly on this device.',
   RATE_LIMIT: 'Too many questions at once. Try again in a moment.',
 }
-const errorNote = (err) => ERROR_NOTE[err?.code] ?? 'Something went wrong. Try again.'
+const errorNote = (err) => ERROR_NOTE[err?.code] ?? 'Something went wrong.'
 
-/** Three dots, staggered, while the model is thinking. */
+/* What the wait is made of, in order. A line that moves on tells the person
+   the work is moving too; one that sits still for four seconds reads as stuck.
+   The last line holds once it is reached. */
+const THINKING_STEPS = ['Reading your books', 'Looking at your numbers', 'Writing the answer']
+
+/** A breathing mark and a line of work that moves on while the model thinks. */
 function Thinking() {
-  return (
-    <span className="bfh-assist__thinking" role="status">
-      <span className="bfh-assist__dots" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
-      Looking at your numbers
-    </span>
-  )
-}
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => setStep((s) => Math.min(s + 1, THINKING_STEPS.length - 1)), 1700)
+    return () => clearInterval(timer)
+  }, [])
 
-function AiLabel() {
   return (
-    <span className="bfh-assist__who">
-      <IconSparkles size={11} stroke={1.5} aria-hidden="true" />
-      Dual
-    </span>
+    <div className="bfh-assist__thinking" role="status">
+      <span className="bfh-assist__orb" aria-hidden="true" />
+      <span className="bfh-assist__thinkingtext" key={step}>
+        {THINKING_STEPS[step]}
+      </span>
+    </div>
   )
 }
 
@@ -433,6 +433,7 @@ export default function AIAssistant({ onClose }) {
   const settings = useSettings()
   const toast = useToast()
   const isMobile = useIsMobile()
+  const { greeting, name } = useGreeting()
   // While Show me is pointing at something on a wide screen, the panel steps
   // to the side away from it and the page behind stays sharp and usable.
   const [guide, setGuide] = useState(null)
@@ -443,7 +444,39 @@ export default function AIAssistant({ onClose }) {
 
   const inputRef = useRef(null)
   const scrollRef = useRef(null)
-  const trapRef = useFocusTrap()
+  // The phone sheet is modal and keeps Tab inside it. The docked panel on a
+  // wider screen sits beside a page that stays usable, so focus may leave it.
+  const trapRef = useFocusTrap(isMobile)
+  // The header's hairline only appears once the thread has scrolled under it.
+  const [scrolled, setScrolled] = useState(false)
+
+  /* Leaving plays out before the panel unmounts: it slides back the way it
+     came, a little quicker than it arrived. The timer is the fallback for a
+     panel whose animation never runs. */
+  const [closing, setClosing] = useState(false)
+  const closeTimerRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const close = useCallback(() => {
+    if (closeTimerRef.current) return
+    setClosing(true)
+    closeTimerRef.current = setTimeout(() => onCloseRef.current(), 360)
+  }, [])
+  const onPanelAnimationEnd = (e) => {
+    if (!closing || e.target !== e.currentTarget) return
+    clearTimeout(closeTimerRef.current)
+    onCloseRef.current()
+  }
+  useEffect(() => () => clearTimeout(closeTimerRef.current), [])
+
+  // Without the trap nothing hands focus back, so the panel does it itself.
+  useEffect(() => {
+    if (isMobile) return undefined
+    const opener = document.activeElement
+    return () => {
+      if (opener instanceof HTMLElement && document.contains(opener)) opener.focus()
+    }
+  }, [isMobile])
   // Built once per session, the books do not move while the panel is open.
   const contextRef = useRef(null)
   const abortRef = useRef(null)
@@ -512,6 +545,7 @@ export default function AIAssistant({ onClose }) {
     memories[threadOwner.current] = { lastSaved: {}, recent: [] }
     setMessages([])
     setInput('')
+    setScrolled(false)
     inputRef.current?.focus()
   }
 
@@ -520,7 +554,7 @@ export default function AIAssistant({ onClose }) {
   useEffect(() => {
     inputRef.current?.focus()
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
@@ -528,7 +562,7 @@ export default function AIAssistant({ onClose }) {
       abortRef.current?.abort()
       clearTimeout(actionTimerRef.current)
     }
-  }, [onClose])
+  }, [close])
 
   // A short answer scrolls fully into view. A long one would scroll past its
   // own opening, so the question that prompted it is pinned to the top and
@@ -664,14 +698,14 @@ export default function AIAssistant({ onClose }) {
         actionTimerRef.current = setTimeout(() => {
           triggerAction({ type: 'ADD_TRANSACTION', prefill })
           navigate(transactionsPath)
-          onClose()
+          close()
         }, 700)
       } else if (destination && (activeMode === 'both' || activeMode === destination.side)) {
         // Long enough to read the one-line reply, then straight there.
         actionTimerRef.current = setTimeout(() => {
           if (destination.side !== profile) switchProfile(destination.side)
           navigate(destination.path)
-          onClose()
+          close()
         }, 600)
       }
     } catch (err) {
@@ -683,7 +717,7 @@ export default function AIAssistant({ onClose }) {
     } finally {
       setLoading(false)
     }
-  }, [loading, categoryNames, profile, activeMode, switchProfile, triggerAction, navigate, onClose, transactionsPath])
+  }, [loading, categoryNames, profile, activeMode, switchProfile, triggerAction, navigate, close, transactionsPath])
 
   /* ---- Confirmation cards -------------------------------------------------
      Each card is addressed by the reply it sits in and its own id, so cards in
@@ -736,7 +770,7 @@ export default function AIAssistant({ onClose }) {
     if (target.side !== profile) switchProfile(target.side)
     triggerAction(target.action)
     navigate(target.path)
-    onClose()
+    close()
   }
 
   /* ---- Edit and delete cards ----------------------------------------------
@@ -825,7 +859,7 @@ export default function AIAssistant({ onClose }) {
     patchCard(messageIndex, card.id, { status: 'dismissed' })
     triggerAction(target.action)
     navigate(target.path)
-    onClose()
+    close()
   }
 
   const recordHandlers = (messageIndex) => ({
@@ -843,7 +877,7 @@ export default function AIAssistant({ onClose }) {
       })
     } else if (chip.run === 'open' && chip.path) {
       navigate(chip.path)
-      onClose()
+      close()
     } else if (chip.run === 'draft') {
       setInput(chip.text)
       inputRef.current?.focus()
@@ -862,7 +896,7 @@ export default function AIAssistant({ onClose }) {
       navigate,
       profile: side,
       onArrive: () => {
-        if (isMobile) onClose()
+        if (isMobile) close()
       },
     })
     if (!found) {
@@ -929,134 +963,138 @@ export default function AIAssistant({ onClose }) {
   const empty = messages.length === 0
   const lastReply = messages.reduce((last, m, i) => (m.role === 'assistant' ? i : last), -1)
 
+  /* The side switch lives in the composer, beside where the question is typed:
+     it is the context the question will be answered from. A one-sided setup
+     has nothing to switch to, so it shows which books are loaded instead. */
+  const context =
+    activeMode === 'both' ? (
+      <span className="bfh-assist__sides" role="radiogroup" aria-label="Which data to use">
+        {['business', 'personal'].map((side) => (
+          <button
+            key={side}
+            type="button"
+            role="radio"
+            className="bfh-assist__side"
+            aria-checked={profile === side}
+            onClick={() => profile !== side && switchProfile(side)}
+            title={MODE_LABEL[side]}
+          >
+            {side === 'personal' ? (
+              <IconUser size={13} stroke={1.75} aria-hidden="true" />
+            ) : (
+              <IconBuilding size={13} stroke={1.75} aria-hidden="true" />
+            )}
+            <span className="bfh-assist__sidelabel">{side === 'personal' ? 'Personal' : 'Business'}</span>
+          </button>
+        ))}
+      </span>
+    ) : (
+      <span className="bfh-assist__context">
+        {profile === 'personal' ? (
+          <IconUser size={13} stroke={1.75} aria-hidden="true" />
+        ) : (
+          <IconBuilding size={13} stroke={1.75} aria-hidden="true" />
+        )}
+        {MODE_LABEL[profile] ?? MODE_LABEL.business}
+      </span>
+    )
+
   /* Portalled to the body: the entrance animation on `.bfh-block` leaves an
      identity transform behind, which would otherwise become this fixed
      overlay's containing block. */
   return createPortal(
-    <div className="bfh-assist" role="dialog" aria-modal={guide ? undefined : 'true'} aria-label="Ask Dual" data-guide={guide ?? undefined}>
-      <button type="button" className="bfh-assist__scrim" aria-label="Close" onClick={onClose} />
+    <div
+      className="bfh-assist"
+      role="dialog"
+      aria-modal={isMobile && !guide ? 'true' : undefined}
+      aria-label="Ask Dual"
+      data-guide={guide ?? undefined}
+      data-closing={closing || undefined}
+    >
+      <button type="button" className="bfh-assist__scrim" aria-label="Close" tabIndex={-1} onClick={close} />
 
-      <div className="bfh-assist__panel" ref={trapRef}>
+      <div className="bfh-assist__panel" ref={trapRef} onAnimationEnd={onPanelAnimationEnd}>
         <span className="bfh-assist__grip" aria-hidden="true" />
 
-        <header className="bfh-assist__head">
+        <header className="bfh-assist__head" data-scrolled={(!empty && scrolled) || undefined}>
           <span className="bfh-assist__brand">
             {/* The same mark the sidebar and the home-screen icon carry, so the
                 assistant reads as part of Dual rather than a bolted-on bot. */}
-            <img className="bfh-assist__mark" src="/favicon.svg" alt="" width="32" height="32" />
-
-            <span className="bfh-assist__titles">
-              <span className="bfh-assist__title">Ask Dual</span>
-              {/* Says which books are loaded before a question is even typed,
-                  the one thing that stops a right answer being read as a
-                  wrong one. */}
-              <span className="bfh-assist__subtitle">
-                {MODE_LABEL[profile] ?? MODE_LABEL.business}
-              </span>
-            </span>
+            <img className="bfh-assist__mark" src="/favicon.svg" alt="" width="24" height="24" />
+            <span className="bfh-assist__title">Ask Dual</span>
           </span>
 
           <span className="bfh-assist__headright">
-            {/* One control that both shows the loaded side and changes it,
-                in place of a label and a separate "switch" link. A one-sided
-                setup has nothing to switch to, so it gets neither. */}
-            {activeMode === 'both' && (
-              <span className="bfh-assist__sides" role="radiogroup" aria-label="Which data to use">
-                {['business', 'personal'].map((side) => (
-                  <button
-                    key={side}
-                    type="button"
-                    role="radio"
-                    className="bfh-assist__side"
-                    aria-checked={profile === side}
-                    onClick={() => profile !== side && switchProfile(side)}
-                    title={MODE_LABEL[side]}
-                  >
-                    {side === 'personal' ? (
-                      <IconUser size={13} stroke={1.75} aria-hidden="true" />
-                    ) : (
-                      <IconBuilding size={13} stroke={1.75} aria-hidden="true" />
-                    )}
-                    <span className="bfh-assist__sidelabel">
-                      {side === 'personal' ? 'Personal' : 'Business'}
-                    </span>
-                  </button>
-                ))}
-              </span>
-            )}
-
             {!empty && (
-              <button
-                type="button"
-                className="bfh-assist__headbtn"
-                onClick={newChat}
-                aria-label="New chat"
-                title="New chat"
-              >
-                <IconMessagePlus size={17} stroke={1.5} aria-hidden="true" />
+              <button type="button" className="bfh-assist__headbtn" onClick={newChat} aria-label="New chat" title="New chat">
+                <IconMessagePlus size={18} stroke={1.5} aria-hidden="true" />
               </button>
             )}
-
-            <button
-              type="button"
-              className="bfh-assist__headbtn"
-              onClick={onClose}
-              aria-label="Close assistant"
-              title="Close (Esc)"
-            >
-              <IconX size={17} stroke={1.5} aria-hidden="true" />
+            <button type="button" className="bfh-assist__headbtn" onClick={close} aria-label="Close assistant" title="Close (Esc)">
+              <IconX size={18} stroke={1.5} aria-hidden="true" />
             </button>
           </span>
         </header>
 
         {empty ? (
-          <div className="bfh-assist__suggest">
+          <div className="bfh-assist__suggest" key={`hello-${profile}`}>
             <div className="bfh-assist__hello">
-              <p className="bfh-assist__hellotitle">What would you like to know?</p>
+              <h2 className="bfh-assist__hellotitle">
+                {name === 'there' ? greeting.replace(/, there$/, '') : greeting}
+              </h2>
               <p className="bfh-assist__hellobody">
-                Ask about your {profile === 'personal' ? 'personal' : 'business'} money in plain words: English,
-                Filipino or Taglish. You can also tell it to record something; you will see it before anything
-                is saved.
+                Ask about your {profile === 'personal' ? 'personal' : 'business'} money in English, Filipino or
+                Taglish, or tell me what to record.
               </p>
             </div>
 
-            <span className="bfh-assist__eyebrow">Ask</span>
-            {(SUGGESTIONS[profile] ?? SUGGESTIONS.business).map((question) => (
-              <button
-                key={question}
-                type="button"
-                className="bfh-assist__suggestion"
-                onClick={() => ask(question)}
-              >
-                <span>{question}</span>
-                <IconArrowRight size={12} stroke={1.5} aria-hidden="true" />
-              </button>
-            ))}
+            <div className="bfh-assist__group">
+              <h3 className="bfh-assist__grouptitle">Try asking</h3>
+              <ul className="bfh-assist__list">
+                {(SUGGESTIONS[profile] ?? SUGGESTIONS.business).map((question) => (
+                  <li key={question}>
+                    <button type="button" className="bfh-assist__suggestion" onClick={() => ask(question)}>
+                      <span>{question}</span>
+                      <IconArrowUp className="bfh-assist__go" size={14} stroke={2} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-            <span className="bfh-assist__eyebrow">Record</span>
-            <div className="bfh-assist__examples">
-              {(RECORD_EXAMPLES[profile] ?? RECORD_EXAMPLES.business).map((example) => (
-                <button
-                  key={example}
-                  type="button"
-                  className="bfh-assist__chip"
-                  onClick={() => {
-                    setInput(example)
-                    inputRef.current?.focus()
-                  }}
-                >
-                  {example}
-                </button>
-              ))}
+            <div className="bfh-assist__group">
+              <h3 className="bfh-assist__grouptitle">Or record something</h3>
+              <div className="bfh-assist__examples">
+                {(RECORD_EXAMPLES[profile] ?? RECORD_EXAMPLES.business).map((example) => (
+                  <button
+                    key={example}
+                    type="button"
+                    className="bfh-assist__chip"
+                    onClick={() => {
+                      setInput(example)
+                      inputRef.current?.focus()
+                    }}
+                  >
+                    {example}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         ) : (
-          <div className="bfh-assist__thread" ref={scrollRef}>
+          <div
+            className="bfh-assist__thread"
+            ref={scrollRef}
+            onScroll={(e) => {
+              const next = e.currentTarget.scrollTop > 4
+              if (next !== scrolled) setScrolled(next)
+            }}
+          >
             {messages.map((message, index) =>
               message.role === 'system' ? (
                 // eslint-disable-next-line react/no-array-index-key
                 <p className="bfh-assist__system" key={index}>
-                {message.content}
+                  {message.content}
                 </p>
               ) : message.role === 'user' ? (
                 // eslint-disable-next-line react/no-array-index-key
@@ -1066,15 +1104,13 @@ export default function AIAssistant({ onClose }) {
               ) : (
                 // eslint-disable-next-line react/no-array-index-key
                 <div className="bfh-assist__reply" key={index}>
-                  <AiLabel />
-
                   {message.error ? (
-                    <>
+                    <div className="bfh-assist__failed" role="alert">
                       <p className="bfh-assist__error">{message.error}</p>
                       <button type="button" className="bfh-assist__retry" onClick={retry}>
                         Try again
                       </button>
-                    </>
+                    </div>
                   ) : (
                     <>
                       <div className="ai-text">
@@ -1085,8 +1121,8 @@ export default function AIAssistant({ onClose }) {
                         <div className="bfh-assist__stats">
                           {message.stats.map((stat) => (
                             <span className="bfh-assist__stat" key={stat.label + stat.value}>
-                              <span className="bfh-assist__statvalue">{stat.value}</span>
                               <span className="bfh-assist__statlabel">{stat.label}</span>
+                              <span className="bfh-assist__statvalue">{stat.value}</span>
                               {Number.isFinite(stat.change) && (
                                 <Delta value={stat.change} goodWhen={stat.goodWhen === 'down' ? 'down' : 'up'} />
                               )}
@@ -1138,18 +1174,16 @@ export default function AIAssistant({ onClose }) {
                       {/* Earlier suggestions have been overtaken by the
                           conversation; only the latest answer offers any. */}
                       {index === lastReply && !loading && !message.actionChips?.length && message.followUps.length > 0 && (
-                        <div className="bfh-assist__chips">
+                        <ul className="bfh-assist__followups" aria-label="Ask next">
                           {message.followUps.map((question) => (
-                            <button
-                              key={question}
-                              type="button"
-                              className="bfh-assist__chip"
-                              onClick={() => ask(question)}
-                            >
-                              {question}
-                            </button>
+                            <li key={question}>
+                              <button type="button" className="bfh-assist__followup" onClick={() => ask(question)}>
+                                <IconCornerDownRight size={14} stroke={1.75} aria-hidden="true" />
+                                <span>{question}</span>
+                              </button>
+                            </li>
                           ))}
-                        </div>
+                        </ul>
                       )}
                     </>
                   )}
@@ -1157,73 +1191,91 @@ export default function AIAssistant({ onClose }) {
               ),
             )}
 
-            {loading && (
-              <div className="bfh-assist__reply">
-                <AiLabel />
-                <Thinking />
-              </div>
-            )}
+            {loading && <Thinking />}
           </div>
         )}
 
-        <div className="bfh-assist__inputrow">
-          <textarea
-            ref={inputRef}
-            rows={1}
-            className="bfh-assist__input"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder={voice.listening ? 'Speak now…' : 'Ask or record something…'}
-            aria-label="Ask anything about your finances"
-          />
+        <div className="bfh-assist__composer">
+          {/* The whole box is the field: a tap anywhere in it, toolbar gaps
+              included, puts the caret in the text. */}
+          <div
+            className="bfh-assist__box"
+            data-listening={voice.listening || undefined}
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget || e.target.classList?.contains('bfh-assist__tools')) {
+                e.preventDefault()
+                inputRef.current?.focus()
+              }
+            }}
+          >
+            <textarea
+              ref={inputRef}
+              rows={1}
+              className="bfh-assist__input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder={voice.listening ? 'Listening…' : 'Ask anything, or record something…'}
+              aria-label="Ask anything about your finances"
+            />
 
-          {/* Absent rather than disabled where the browser has no recogniser:
-              a dead microphone invites a tap that can never work. */}
-          {voice.supported && (
-            <button
-              type="button"
-              className="bfh-assist__mic"
-              data-status={voice.status}
-              onClick={toggleVoice}
-              aria-pressed={voice.listening}
-              aria-label={voice.listening ? 'Stop listening' : 'Ask by voice'}
-              title={voice.listening ? 'Tap to stop' : 'Tap to speak'}
-            >
-              {voice.status === 'processing' ? (
-                <IconLoader2 className="bfh-assist__spin" size={17} stroke={2} aria-hidden="true" />
-              ) : micBroken ? (
-                <IconMicrophoneOff size={17} stroke={2} aria-hidden="true" />
-              ) : (
-                <IconMicrophone size={17} stroke={2} aria-hidden="true" />
-              )}
-            </button>
-          )}
+            <div className="bfh-assist__tools">
+              {context}
 
-          {loading ? (
-            <button type="button" className="bfh-assist__send" onClick={stop} aria-label="Stop answering">
-              <IconPlayerStopFilled size={13} aria-hidden="true" />
-            </button>
+              <span className="bfh-assist__toolsend">
+                {/* Absent rather than disabled where the browser has no
+                    recogniser: a dead microphone invites a tap that can
+                    never work. */}
+                {voice.supported && (
+                  <button
+                    type="button"
+                    className="bfh-assist__mic"
+                    data-status={voice.status}
+                    onClick={toggleVoice}
+                    aria-pressed={voice.listening}
+                    aria-label={voice.listening ? 'Stop listening' : 'Ask by voice'}
+                    title={voice.listening ? 'Tap to stop' : 'Tap to speak'}
+                  >
+                    {voice.status === 'processing' ? (
+                      <IconLoader2 className="bfh-assist__spin" size={17} stroke={1.75} aria-hidden="true" />
+                    ) : micBroken ? (
+                      <IconMicrophoneOff size={17} stroke={1.75} aria-hidden="true" />
+                    ) : (
+                      <IconMicrophone size={17} stroke={1.75} aria-hidden="true" />
+                    )}
+                  </button>
+                )}
+
+                {loading ? (
+                  <button type="button" className="bfh-assist__send" data-ready onClick={stop} aria-label="Stop answering">
+                    <IconPlayerStopFilled size={12} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="bfh-assist__send"
+                    data-ready={input.trim() ? '' : undefined}
+                    onClick={() => ask(input)}
+                    disabled={!input.trim()}
+                    aria-label="Send"
+                  >
+                    <IconArrowUp size={17} stroke={2} aria-hidden="true" />
+                  </button>
+                )}
+              </span>
+            </div>
+          </div>
+
+          {/* What the microphone is doing, in words, for as long as it is doing
+              something, and why it stopped, when it stops on its own. */}
+          {voice.message ? (
+            <p className="bfh-assist__voicestatus" data-status={voice.status} role="status">
+              {voice.message}
+            </p>
           ) : (
-            <button
-              type="button"
-              className="bfh-assist__send"
-              onClick={() => ask(input)}
-              disabled={!input.trim()}
-              aria-label="Send"
-            >
-              <IconArrowUp size={17} stroke={2} aria-hidden="true" />
-            </button>
+            <p className="bfh-assist__fineprint">Nothing is saved until you confirm it.</p>
           )}
         </div>
-
-        {/* What the microphone is doing, in words, for as long as it is doing
-            something, and why it stopped, when it stops on its own. */}
-        {voice.message && (
-          <p className="bfh-assist__voicestatus" data-status={voice.status} role="status">
-            {voice.message}
-          </p>
-        )}
       </div>
     </div>,
     document.body,

@@ -4,7 +4,7 @@ import {
   IconChevronRight,
   IconPencil,
   IconTrash,
-} from '@tabler/icons-react'
+} from '../icons'
 
 import EmptyState from '../EmptyState'
 import TxList, { StatusCell } from '../common/TxList'

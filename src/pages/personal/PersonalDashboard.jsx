@@ -1,4 +1,4 @@
-import { IconArrowsExchange } from '@tabler/icons-react'
+import { IconArrowsExchange } from '../../components/icons'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 

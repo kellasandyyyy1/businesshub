@@ -99,7 +99,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--weight-regular);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
   text-align: left;
@@ -129,7 +128,6 @@
   padding-top: 16px;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }
@@ -188,7 +186,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink2);
   cursor: pointer;
@@ -221,7 +218,6 @@
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }

@@ -1,4 +1,4 @@
-import { IconAlertTriangle, IconCheck, IconClock } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCheck, IconClock } from './icons'
 
 const ICONS = { pos: IconCheck, neg: IconAlertTriangle, warn: IconClock }
 

@@ -23,19 +23,6 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/sw-push\.js$/],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com/,
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'google-fonts-stylesheets' },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com/,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-files',
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
-            },
-          },
-          {
             // Answers go stale fast, so this is a short grace period for a
             // flaky connection rather than a real cache.
             urlPattern: /^https:\/\/api\.groq\.com/,

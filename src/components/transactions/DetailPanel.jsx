@@ -1,4 +1,4 @@
-import { IconArrowLeft, IconPencil, IconTrash, IconX } from '@tabler/icons-react'
+import { IconArrowLeft, IconPencil, IconTrash, IconX } from '../icons'
 import { useEffect } from 'react'
 
 import PaymentMethodIcon from '../PaymentMethodIcon'

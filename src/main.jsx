@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+// Inter with its optical-size axis: big figures get the tighter display cut,
+// the way SF Pro does on Apple devices. Bundled, so it works offline.
+import '@fontsource-variable/inter/opsz.css'
 import './index.css'
 import App from './App.jsx'
 import { AssistantActionsProvider } from './context/AssistantActionsContext.jsx'

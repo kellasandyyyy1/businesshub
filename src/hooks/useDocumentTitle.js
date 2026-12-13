@@ -25,6 +25,7 @@ const TITLES = [
   ['/invoices', 'Invoices'],
   ['/insights', 'Insights'],
   ['/overview', 'Overview'],
+  ['/wallet', 'Wallet'],
   ['/settings', 'Settings'],
   ['/expenses', 'Expenses'],
   ['/budgets', 'Budgets'],

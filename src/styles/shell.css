@@ -28,7 +28,7 @@
   /* Positioned so the content well can pin to it without going fixed. */
   position: relative;
   min-height: 100vh;
-  background: var(--bg);
+  background: var(--canvas);
 }
 
 /* --------------------------------------------------------------------------
@@ -42,7 +42,6 @@
      extra weight is what keeps these readable at 9px. */
   font-weight: var(--weight-medium);
   line-height: 1.4;
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }
@@ -146,7 +145,6 @@
 .bfh-logo__tag {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }
@@ -228,7 +226,7 @@
    it from the well behind it, since there is no colour to do the job. */
 .bfh-profileswitch__option[data-active='true'] {
   border-color: var(--b);
-  background: var(--card);
+  background: var(--surface-fill);
 }
 
 .bfh-profileswitch__icon {
@@ -269,7 +267,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   line-height: 1.4;
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }
@@ -579,7 +576,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   line-height: 1.2;
   color: var(--ink2);
@@ -666,7 +662,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 18px 20px;
-  background: var(--bg);
+  background: var(--canvas);
   scrollbar-width: thin;
   scrollbar-color: var(--b2) transparent;
   transition: left var(--duration-transform) var(--ease-out-soft);
@@ -1064,7 +1060,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
   font-weight: var(--weight-semibold);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--invert-fg);
 }
@@ -1218,7 +1213,6 @@
   flex: none;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--bg);
   opacity: 0.6;

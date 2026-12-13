@@ -30,7 +30,6 @@
   font-size: var(--fs-label);
   font-weight: var(--weight-medium);
   line-height: 1.2;
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   white-space: nowrap;
 }

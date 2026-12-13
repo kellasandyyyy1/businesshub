@@ -1,4 +1,4 @@
-import { IconCheck, IconSquarePlus, IconUpload, IconX } from '@tabler/icons-react'
+import { IconCheck, IconSquarePlus, IconUpload, IconX } from './icons'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 

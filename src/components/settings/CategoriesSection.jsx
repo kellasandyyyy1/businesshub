@@ -1,4 +1,4 @@
-import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconPencil, IconPlus, IconTrash } from '../icons'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 

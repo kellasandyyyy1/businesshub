@@ -1,4 +1,4 @@
-import { IconFileTypeCsv, IconFileTypePdf, IconFileTypeXls } from '@tabler/icons-react'
+import { IconFileTypeCsv, IconFileTypePdf, IconFileTypeXls } from '../components/icons'
 import { useMemo, useState } from 'react'
 
 import ReportTable from '../components/reports/ReportTable'

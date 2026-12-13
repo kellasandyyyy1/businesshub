@@ -68,6 +68,7 @@ export const APP_MAP = [
   page('page.export', 'Export', '/export', 'business', ['export', 'download', 'spreadsheet', 'csv', 'excel', 'xlsx'], 'Download your records as a spreadsheet.'),
   page('page.insights', 'Insights', '/insights', 'business', ['insights', 'tips', 'advice', 'analysis'], 'What the numbers suggest doing next.'),
   page('page.goals', 'Goals', '/personal/goals', 'personal', ['goals', 'savings goal', 'ipon', 'target', 'emergency fund'], 'Savings goals and how close you are.'),
+  page('page.wallet', 'Wallet', '/wallet', 'both', ['wallet', 'balance', 'account balance', 'credit card', 'available credit', 'credit limit', 'debit', 'gcash balance', 'pay card', 'magkano laman', 'utang sa card'], 'Each account balance and what is left on each card.'),
   page('page.networth', 'Net Worth', '/personal/net-worth', 'personal', ['net worth', 'assets', 'debts', 'liabilities', 'utang'], 'What you own less what you owe.'),
   page('page.howitworks', 'How it works', '/how-it-works', 'both', ['how it works', 'help', 'guide', 'tutorial', 'learn'], 'A short guide to the app.'),
   page('page.settings', 'Settings', '/settings', 'both', ['settings', 'preferences', 'options', 'setup'], 'Everything you can set up.'),

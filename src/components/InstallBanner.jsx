@@ -1,4 +1,4 @@
-import { IconDownload, IconX } from '@tabler/icons-react'
+import { IconDownload, IconX } from './icons'
 import { useState } from 'react'
 
 import { usePWAInstall } from '../hooks/usePWAInstall'

@@ -1,4 +1,4 @@
-import { IconArrowLeft, IconCheck, IconFileTypePdf, IconPencil, IconSend, IconX } from '@tabler/icons-react'
+import { IconArrowLeft, IconCheck, IconFileTypePdf, IconPencil, IconSend, IconX } from '../icons'
 import { useEffect } from 'react'
 
 import StatusPill from './StatusPill'

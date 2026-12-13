@@ -4,7 +4,7 @@ import {
   IconInfoCircle,
   IconLayoutColumns,
   IconUser,
-} from '@tabler/icons-react'
+} from '../icons'
 import { useState } from 'react'
 
 import { useProfile } from '../../context/ProfileContext'

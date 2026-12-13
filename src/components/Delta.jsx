@@ -1,4 +1,4 @@
-import { IconArrowDownRight, IconArrowUpRight, IconMinus } from '@tabler/icons-react'
+import { IconArrowDownRight, IconArrowUpRight, IconMinus } from './icons'
 
 import { formatCurrency } from '../lib/format'
 

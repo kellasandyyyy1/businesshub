@@ -1,4 +1,4 @@
-import { IconPlus, IconX } from '@tabler/icons-react'
+import { IconPlus, IconX } from '../icons'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { useToast } from '../../context/ToastContext'

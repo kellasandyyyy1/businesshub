@@ -1,4 +1,4 @@
-import { IconPlus, IconScale } from '@tabler/icons-react'
+import { IconPlus, IconScale } from '../../components/icons'
 import { useMemo, useState } from 'react'
 
 import Delta from '../../components/Delta'

@@ -1,4 +1,4 @@
-import { IconArrowRight, IconChevronLeft, IconChevronRight, IconScale } from '@tabler/icons-react'
+import { IconArrowRight, IconChevronLeft, IconChevronRight, IconScale } from '../../icons'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 

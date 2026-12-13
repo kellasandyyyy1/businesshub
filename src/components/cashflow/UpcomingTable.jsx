@@ -1,4 +1,4 @@
-import { IconFileInvoice, IconHourglass, IconRepeat } from '@tabler/icons-react'
+import { IconFileInvoice, IconHourglass, IconRepeat } from '../icons'
 
 import { formatCurrency, formatDate } from '../../lib/format'
 

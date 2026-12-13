@@ -116,7 +116,6 @@
 .bfh-goal__due {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }
@@ -220,7 +219,6 @@
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
   white-space: nowrap;
@@ -269,7 +267,6 @@
   margin-top: 8px;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }
@@ -292,7 +289,6 @@
   background: var(--bg);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink2);
   cursor: pointer;

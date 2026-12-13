@@ -1,4 +1,4 @@
-import { IconChevronRight, IconPlus, IconRepeat } from '@tabler/icons-react'
+import { IconChevronRight, IconPlus, IconRepeat } from '../components/icons'
 import { useMemo, useState } from 'react'
 
 import BudgetCard from '../components/budgets/BudgetCard'

@@ -12,7 +12,8 @@ import {
   IconTrendingDown,
   IconTrendingUp,
   IconUsers,
-} from '@tabler/icons-react'
+  IconWallet,
+} from '../components/icons'
 
 /**
  * Sidebar structure. `badge` names a key on the alerts object; the item shows
@@ -33,6 +34,7 @@ export const NAV_GROUPS = [
       { to: '/expenses', label: 'Expenses', icon: IconTrendingDown },
       { to: '/invoices', label: 'Invoices', icon: IconFileInvoice, badge: 'overdueInvoices' },
       { to: '/clients', label: 'Clients', icon: IconUsers },
+      { to: '/wallet', label: 'Wallet', icon: IconWallet },
     ],
   },
   {
@@ -68,6 +70,7 @@ export const PERSONAL_NAV_GROUPS = [
     items: [
       { to: '/personal/income', label: 'Income', icon: IconTrendingUp },
       { to: '/personal/expenses', label: 'Expenses', icon: IconTrendingDown },
+      { to: '/wallet', label: 'Wallet', icon: IconWallet },
     ],
   },
   {

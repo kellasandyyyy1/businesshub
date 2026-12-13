@@ -1,4 +1,4 @@
-import { IconPlus, IconSearch } from '@tabler/icons-react'
+import { IconPlus, IconSearch } from '../icons'
 
 import ExportButton from '../export/ExportButton'
 import { DATE_RANGES } from '../../hooks/useTransactions'

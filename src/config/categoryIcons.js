@@ -33,7 +33,7 @@ import {
   IconTrendingUp,
   IconUsers,
   IconWifi,
-} from '@tabler/icons-react'
+} from '../components/icons'
 
 /**
  * Categories store their icon as a kebab-case name (see db/defaults), so rows

@@ -1,4 +1,4 @@
-import { IconX } from '@tabler/icons-react'
+import { IconX } from '../icons'
 import { useEffect, useRef, useState } from 'react'
 
 import { db } from '../../db/db'

@@ -1,4 +1,4 @@
-import { IconArrowRight, IconRefresh, IconSparkles } from '@tabler/icons-react'
+import { IconArrowRight, IconRefresh, IconSparkles } from '../components/icons'
 import { Link } from 'react-router-dom'
 
 import { AiError, AiLoading } from '../components/ai/AiStatus'

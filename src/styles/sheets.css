@@ -574,22 +574,21 @@
 /* ---- Floating add button ------------------------------------------------------ */
 
 .bfh-fab {
-  width: 56px;
-  height: 56px;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.2),
-    0 10px 24px -8px rgb(0 0 0 / 0.45);
   -webkit-tap-highlight-color: transparent;
-  transition:
-    transform 160ms var(--ease-out-soft),
-    box-shadow 160ms var(--ease-out-soft);
-  animation: bfh-fab-in 420ms var(--ease-sheet) both;
+  transition: transform 520ms var(--nav-spring, var(--ease-out-soft));
+  animation: bfh-fab-in 560ms var(--nav-spring, var(--ease-sheet)) backwards;
 }
 .bfh-fab:active {
-  transform: scale(0.94);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.2),
-    0 4px 12px -6px rgb(0 0 0 / 0.4);
+  transform: scale(0.9);
+  transition-duration: 120ms;
+  transition-timing-function: var(--ease-out-soft);
+}
+/* Open, the plus turns into a close mark on the same spring the bar uses. */
+.bfh-fab svg {
+  transition: transform 560ms var(--nav-spring, var(--ease-out-soft));
+}
+.bfh-fab[data-open] svg {
+  transform: rotate(135deg);
 }
 .bfh-fab:focus-visible {
   outline: 2px solid var(--ink);
@@ -1009,9 +1008,9 @@
   width: 100%;
   margin-top: 12px;
   padding: 12px 14px;
-  border: 1px dashed var(--ink);
-  border-radius: var(--radius-sm);
-  background: transparent;
+  border: 1px solid var(--neg-b);
+  border-radius: 12px;
+  background: var(--neg-bg);
   font-family: var(--font-sans);
   font-size: var(--fs-body-sm);
   line-height: 1.4;
@@ -1665,8 +1664,8 @@
 }
 
 /* ==========================================================================
-   Display type, Geist for headings and the figures a page leads with.
-   Body copy is Geist Regular (--font-sans); these are the exceptions
+   Display type, for headings and the figures a page leads with.
+   Body copy is the system face at regular weight (--font-sans); these are the exceptions
    that should read as titles and numbers rather than prose.
    ========================================================================== */
 
@@ -1696,6 +1695,37 @@ h3,
 
 /* While any form or dialog is open, the floating buttons step aside: they sit
    above the page, and would otherwise cover the sheet's own buttons. */
-body:has(.bfh-modal, .bfh-exportsheet, .bfh-modesheet) :is(.bfh-fab, .bfh-ai-fab) {
+body:has(.bfh-modal, .bfh-exportsheet, .bfh-modesheet) .bfh-ai-fab {
   display: none;
+}
+
+/* ---- Sheet spring ------------------------------------------------------------ */
+
+/* On a phone the sheet rises on a soft spring: it carries a few pixels past
+   its resting place and settles back, rather than braking to a stop. The
+   panel's own colour runs on below its edge so that brief lift never shows
+   a gap at the bottom of the screen. */
+@media (max-width: 767px) {
+  .bfh-modal {
+    --sheet-spring: var(--ease-sheet);
+  }
+  @supports (animation-timing-function: linear(0, 1)) {
+    .bfh-modal {
+      --sheet-spring: linear(
+        0, 0.062 4.2%, 0.203 8.3%, 0.375 12.5%, 0.544 16.7%, 0.692 20.8%, 0.812 25%,
+        0.902 29.2%, 0.965 33.3%, 1.005 37.5%, 1.027 41.7%, 1.038 50%, 1.029 58.3%,
+        1.016 66.7%, 1.006 75%, 1.001 83.3%, 1
+      );
+    }
+  }
+  .bfh-modal:not([data-state='closing']) .bfh-modal__panel {
+    animation: bfh-sheet-up 620ms var(--sheet-spring) both;
+    box-shadow: var(--shadow-modal), 0 64px 0 0 var(--card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfh-fab svg {
+    transition: none;
+  }
 }

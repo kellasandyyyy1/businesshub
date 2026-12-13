@@ -6,7 +6,7 @@ import {
   IconFileImport,
   IconTrash,
   IconX,
-} from '@tabler/icons-react'
+} from '../icons'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 

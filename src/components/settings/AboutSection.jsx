@@ -1,4 +1,4 @@
-import { IconDownload, IconInfoCircle } from '@tabler/icons-react'
+import { IconDownload, IconInfoCircle } from '../icons'
 import { useState } from 'react'
 
 import IosInstallSheet from '../IosInstallSheet'

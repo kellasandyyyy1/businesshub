@@ -166,7 +166,6 @@
   font-size: var(--fs-label);
   font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
   color: var(--ink3);
   white-space: nowrap;
 }

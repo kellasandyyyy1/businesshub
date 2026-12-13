@@ -1,4 +1,4 @@
-import { IconSearch, IconUsers } from '@tabler/icons-react'
+import { IconSearch, IconUsers } from '../icons'
 
 import EmptyState from '../EmptyState'
 

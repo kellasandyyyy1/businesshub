@@ -1,4 +1,4 @@
-import { IconAlertCircle, IconCheck, IconInfoCircle, IconTrash, IconX } from '@tabler/icons-react'
+import { IconAlertCircle, IconCheck, IconInfoCircle, IconTrash, IconX } from './icons'
 import { useRef } from 'react'
 
 import { useIsMobile } from '../hooks/useMediaQuery'

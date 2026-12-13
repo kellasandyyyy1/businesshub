@@ -1,4 +1,4 @@
-import { IconAlertTriangle } from '@tabler/icons-react'
+import { IconAlertTriangle } from '../icons'
 
 import SignalBadge from '../SignalBadge'
 import { categoryIcon } from '../../config/categoryIcons'

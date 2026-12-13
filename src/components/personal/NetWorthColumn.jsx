@@ -8,7 +8,7 @@ import {
   IconPigMoney,
   IconPlus,
   IconReceipt,
-} from '@tabler/icons-react'
+} from '../icons'
 
 import { formatCurrency } from '../../lib/format'
 import { categoriesFor, fallbackCategory } from '../../lib/netWorth'

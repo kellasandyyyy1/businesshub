@@ -24,7 +24,12 @@ export function useFocusTrap(active = true) {
     const previous = document.activeElement
 
     // Focus the first control, or the container itself if it has none.
-    const focusables = () => [...node.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null)
+    // tabindex -1 marks the resting options of a roving radio group: reachable by
+    // arrow keys, never a Tab stop, so never the first or last stop either.
+    const focusables = () =>
+      [...node.querySelectorAll(FOCUSABLE)].filter(
+        (el) => el.offsetParent !== null && el.getAttribute('tabindex') !== '-1',
+      )
     if (!node.contains(document.activeElement)) {
       const [first] = focusables()
       if (first) first.focus()

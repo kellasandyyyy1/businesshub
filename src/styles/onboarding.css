@@ -1,655 +1,852 @@
 /* ==========================================================================
-   Onboarding, a single narrow column, three zones.
+   Onboarding, iOS setup-assistant register.
 
-   Nothing behind this screen is worth showing yet, so it takes the whole
-   viewport and puts one question on it at a time. The column is capped at
-   400px on any screen: the questions are short, and a wide field for a short
-   answer reads as a form to be endured rather than a question to be answered.
+   One question per screen. A navigation bar on top (back, progress, count),
+   a centred hero (glyph, large title, one line of help), the answer as an
+   inset grouped list, and a single large button under the thumb.
+
+   Phone: full screen, the bar and the button pinned, the middle scrolls.
+   Desktop: the same column lifted onto a card over a grey canvas, the way
+   Shopify's setup sits on the admin background.
    ========================================================================== */
 
 .bfh-onb {
+  --onb-ease: cubic-bezier(0.32, 0.72, 0, 1); /* the iOS sheet curve */
+  --onb-pad: 24px;
+  --onb-row: rgb(var(--ink-c) / 0.04);
+  --onb-row-hover: rgb(var(--ink-c) / 0.065);
+  --onb-sep: rgb(var(--ink-c) / 0.08);
+
   position: fixed;
   inset: 0;
   z-index: 90;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--bg);
+  -webkit-overflow-scrolling: touch;
 }
 
 .bfh-onb__card {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 400px;
-  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+/* ---- Navigation bar --------------------------------------------------- */
+
+.bfh-onb__bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: env(safe-area-inset-top) 12px 0;
+  box-sizing: content-box;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.bfh-onb__barside {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.bfh-onb__count {
+  justify-content: flex-end;
+  padding-right: 4px;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+
+.bfh-onb__mark {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  border-radius: 7px;
+}
+
+.bfh-onb__navback {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms var(--ease-out-soft),
+    transform 120ms var(--ease-out-soft);
+}
+.bfh-onb__navback:hover {
+  background: var(--onb-row);
+}
+.bfh-onb__navback:active {
+  transform: scale(0.96);
+}
+
+.bfh-onb__progress {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 220px;
   margin: 0 auto;
 }
 
-/* No frame on a desktop either. The column is the only thing on the screen, so
-   drawing a box around it only says a second time what the empty space around
-   it already says. */
-@media (min-width: 481px) {
-  .bfh-onb__card {
-    min-height: auto;
-    margin: 6vh auto;
-  }
+.bfh-onb__seg {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(var(--ink-c) / 0.1);
+  transition: background-color 420ms var(--onb-ease);
 }
-
-/* ---- Zone 1: header ------------------------------------------------------ */
-
-.bfh-onb__head {
-  flex: none;
-  padding: 36px 24px 0;
-}
-
-.bfh-onb__brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 32px;
-}
-
-.bfh-onb__brand svg,
-.bfh-onb__brand img {
-  display: block;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-}
-
-.bfh-onb__brandtext {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.bfh-onb__brandname {
-  font-size: var(--fs-body);
-  font-weight: var(--weight-medium);
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
-.bfh-onb__brandtag {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--weight-medium);
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--ink3);
-}
-
-/* ---- Progress ------------------------------------------------------------ */
-
-.bfh-onb__dots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 20px;
-}
-
-.bfh-onb__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--b2);
-}
-
-.bfh-onb__dot[data-state='done'] {
+.bfh-onb__seg[data-on='true'] {
   background: var(--ink);
-  opacity: 0.4;
 }
 
-/* The step you are on is the only one with a shape: it stretches into a bar
-   so the position reads without counting. */
-.bfh-onb__dot[data-state='current'] {
-  width: 20px;
-  border-radius: 3px;
-  background: var(--ink);
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .bfh-onb__dot {
-    transition:
-      width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-      border-radius 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-
-.bfh-onb__step {
-  display: block;
-  margin-bottom: 8px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink3);
-}
-
-.bfh-onb__title {
-  margin: 0 0 6px;
-  font-size: 22px;
-  font-weight: var(--weight-medium);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.bfh-onb__sub {
-  margin: 0;
-  font-size: var(--fs-body-sm);
-  line-height: 1.6;
-  color: var(--ink2);
-}
-
-/* ---- Zone 2: body -------------------------------------------------------- */
+/* ---- Body -------------------------------------------------------------- */
 
 .bfh-onb__body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 24px 24px 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px var(--onb-pad) 0;
+  box-sizing: border-box;
 }
 
 .bfh-onb__panel {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
+  gap: 18px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes bfh-onb-in {
-    from {
-      opacity: 0;
-      transform: translateX(16px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes bfh-onb-in-back {
-    from {
-      opacity: 0;
-      transform: translateX(-16px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  /* Keyed on the step, so React replaces the node and the animation runs
-     again on every move. Going back travels the other way. */
-  .bfh-onb__body {
-    animation: bfh-onb-in 200ms ease both;
-    animation-delay: 50ms;
-  }
-  .bfh-onb__body[data-back='true'] {
-    animation-name: bfh-onb-in-back;
-  }
-}
+/* ---- Hero ------------------------------------------------------------- */
 
-/* ---- Step 1: the choice -------------------------------------------------- */
-
-.bfh-onb__options {
+.bfh-onb__head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.bfh-onb__logo svg,
+.bfh-onb__logo img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.1),
+    0 10px 24px -8px rgb(0 0 0 / 0.3);
+}
+
+.bfh-onb__glyph {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--btn-tile-bg, #fff);
+  box-shadow:
+    0 0 0 0.5px rgb(var(--ink-c) / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 10px 24px -10px rgb(0 0 0 / 0.22);
+  color: var(--ink);
+}
+
+.bfh-onb__title {
+  margin: 20px 0 8px;
+  font-size: 28px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.bfh-onb__sub {
+  max-width: 34ch;
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: var(--ink2);
+}
+
+/* ---- Inset grouped list ------------------------------------------------ */
+
+.bfh-onb__group {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border-radius: 16px;
+  background: var(--onb-row);
+  list-style: none;
+}
+
+/* Separators start after the icon, as iOS insets them. */
+.bfh-onb__group > * + * {
+  position: relative;
+}
+.bfh-onb__group > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 66px;
+  height: 0.5px;
+  background: var(--onb-sep);
+}
+.bfh-onb__summary > * + *::before,
+.bfh-onb__amountrow + .bfh-onb__amountrow::before {
+  left: 16px;
+}
+
+.bfh-onb__groupnote {
+  margin: -10px 0 0;
+  padding: 0 16px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--ink3);
+}
+
+/* ---- Step 1: the choice ---------------------------------------------- */
+
+.bfh-onb__option,
+.bfh-onb__feature {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  color: inherit;
 }
 
 .bfh-onb__option {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  border: var(--hairline) solid var(--b);
-  border-radius: 11px;
-  background: var(--bg);
-  text-align: left;
   cursor: pointer;
   user-select: none;
-  transition:
-    border-color 0.15s var(--ease-out-soft),
-    background-color 0.15s var(--ease-out-soft);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms var(--ease-out-soft);
 }
-
 .bfh-onb__option:hover {
-  border-color: var(--b2);
-  background: var(--card);
+  background: rgb(var(--ink-c) / 0.025);
+}
+.bfh-onb__option:active {
+  background: var(--onb-row-hover);
 }
 
-/* A real border rather than an outline, so the card does not shift by half a
-   pixel when it becomes the selected one. */
-.bfh-onb__option[data-selected='true'] {
-  border: 1.5px solid var(--ink);
-  padding: 13px;
-  background: var(--card);
-}
-
-.bfh-onb__radio {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  border: 1.5px solid var(--b2);
-  border-radius: 50%;
-  background: transparent;
+.bfh-onb__tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--btn-tile-bg, #fff);
+  box-shadow: 0 0 0 0.5px rgb(var(--ink-c) / 0.1), 0 1px 2px rgb(0 0 0 / 0.05);
+  color: var(--ink);
   transition:
-    border-color 0.15s var(--ease-out-soft),
-    background-color 0.15s var(--ease-out-soft);
+    background-color 240ms var(--onb-ease),
+    color 240ms var(--onb-ease);
 }
-
-.bfh-onb__option[data-selected='true'] .bfh-onb__radio {
-  border-color: var(--ink);
+/* The chosen row's icon turns solid, the way a selected iOS app icon reads. */
+.bfh-onb__option[data-selected='true'] .bfh-onb__tile {
   background: var(--ink);
-}
-
-.bfh-onb__option[data-selected='true'] .bfh-onb__radio::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--bg);
-}
-
-.bfh-onb__optionicon {
-  flex: none;
-  margin-top: 3px;
-  color: var(--ink2);
+  color: var(--bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
 }
 
 .bfh-onb__optionbody {
   display: flex;
-  flex: 1;
   min-width: 0;
   flex-direction: column;
+  gap: 2px;
 }
 
 .bfh-onb__optionname {
-  font-size: var(--fs-body-sm);
-  font-weight: var(--weight-medium);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-body);
+  font-weight: var(--weight-semibold);
   line-height: 1.3;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
-/* Stated outright rather than inherited: this text sat inside a button, and a
-   button's colour is not the colour a paragraph wants. */
 .bfh-onb__optiondesc {
-  margin-top: 2px;
-  font-size: var(--fs-caption);
+  font-size: var(--fs-small);
   font-weight: var(--weight-regular);
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--ink2);
 }
 
 .bfh-onb__badge {
-  align-self: flex-start;
-  margin-top: 6px;
   padding: 2px 7px;
-  border: var(--hairline) solid var(--b);
-  border-radius: 20px;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink3);
+  border-radius: 6px;
+  background: rgb(var(--ink-c) / 0.08);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--ink2);
 }
 
-/* ---- Steps 2 and 3: fields ----------------------------------------------- */
+.bfh-onb__check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgb(var(--ink-c) / 0.2);
+  color: transparent;
+  transition:
+    background-color 240ms var(--onb-ease),
+    box-shadow 240ms var(--onb-ease);
+}
+.bfh-onb__check svg {
+  transform: scale(0.4);
+  opacity: 0;
+  transition:
+    transform 320ms var(--onb-ease),
+    opacity 160ms var(--ease-out-soft);
+}
+.bfh-onb__option[data-selected='true'] .bfh-onb__check {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--bg);
+}
+.bfh-onb__option[data-selected='true'] .bfh-onb__check svg {
+  transform: none;
+  opacity: 1;
+}
+
+/* ---- Step 2: fields -------------------------------------------------- */
 
 .bfh-onb__field {
   display: flex;
   flex-direction: column;
-  margin-bottom: 6px;
 }
 
 .bfh-onb__label {
-  margin-bottom: 6px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  margin: 0 0 8px 4px;
+  font-size: var(--fs-small);
   font-weight: var(--weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink3);
-}
-
-.bfh-onb__input {
-  width: 100%;
-  padding: 12px 14px;
-  border: var(--hairline) solid var(--b);
-  border-radius: 8px;
-  background: var(--card);
-  font-family: var(--font-sans);
-  font-size: var(--fs-body-sm);
-  color: var(--ink);
-  outline: none;
-  appearance: none;
-}
-
-.bfh-onb__input::placeholder {
-  color: var(--ink3);
-}
-
-.bfh-onb__input:focus {
-  border-color: var(--b2);
-}
-
-.bfh-onb__selectwrap,
-.bfh-onb__prefixwrap {
-  position: relative;
-  display: block;
-}
-
-.bfh-onb__selectwrap svg {
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--ink3);
-}
-
-.bfh-onb__prefix {
-  position: absolute;
-  top: 50%;
-  left: 14px;
-  transform: translateY(-50%);
-  font-size: var(--fs-body-sm);
   color: var(--ink2);
 }
 
-.bfh-onb__input--prefixed {
-  padding-left: 30px;
+/* 17px, the iOS body size, which also keeps Safari from zooming on focus. */
+.bfh-onb__input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--onb-row);
+  box-shadow: inset 0 0 0 0.5px transparent;
+  font-family: inherit;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  outline: none;
+  appearance: none;
+  transition:
+    background-color 160ms var(--ease-out-soft),
+    box-shadow 200ms var(--ease-out-soft);
+}
+.bfh-onb__input::placeholder {
+  color: var(--ink3);
+}
+.bfh-onb__input:hover {
+  background: var(--onb-row-hover);
+}
+.bfh-onb__input:focus {
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--ink-c) / 0.35),
+    0 0 0 4px rgb(var(--ink-c) / 0.07);
+}
+.bfh-onb__input[aria-invalid='true'] {
+  box-shadow:
+    inset 0 0 0 1px var(--neg),
+    0 0 0 4px color-mix(in srgb, var(--neg) 14%, transparent);
 }
 
 .bfh-onb__hint {
-  margin-top: 6px;
-  font-size: var(--fs-caption);
+  margin: 8px 0 0 4px;
+  font-size: var(--fs-small);
   line-height: 1.4;
   color: var(--ink3);
 }
 
 .bfh-onb__error {
-  font-size: var(--fs-caption);
+  margin: -6px 0 0 4px;
+  font-size: var(--fs-small);
   line-height: 1.4;
+  color: var(--neg);
+}
+
+/* Currency as a segmented control: four answers, one tap, nothing hidden
+   in a dropdown. */
+.bfh-onb__currency {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--seg-track, rgb(var(--ink-c) / 0.06));
+}
+
+.bfh-onb__currencyopt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 54px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-medium);
+  color: var(--ink3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms var(--onb-ease),
+    box-shadow 200ms var(--onb-ease),
+    color 160ms var(--ease-out-soft),
+    transform 120ms var(--ease-out-soft);
+}
+.bfh-onb__currencysym {
+  font-size: 18px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  color: var(--ink2);
+}
+.bfh-onb__currencyopt:hover {
+  color: var(--ink2);
+}
+.bfh-onb__currencyopt:active {
+  transform: scale(0.96);
+}
+.bfh-onb__currencyopt[aria-checked='true'] {
+  background: var(--seg-thumb, #fff);
+  box-shadow: var(--seg-thumb-shadow);
+  color: var(--ink2);
+}
+.bfh-onb__currencyopt[aria-checked='true'] .bfh-onb__currencysym {
   color: var(--ink);
 }
 
-.bfh-onb__skip {
-  margin: 2px 0 0;
+/* ---- Step 3: amounts, iOS value rows ------------------------------- */
+
+.bfh-onb__amountrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 0 16px;
+  cursor: text;
+}
+
+.bfh-onb__amountlabel {
+  flex: none;
+  font-size: var(--fs-body);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+}
+
+.bfh-onb__amount {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bfh-onb__amountsym {
+  font-size: 17px;
+  color: var(--ink3);
+}
+
+.bfh-onb__amountinput {
+  width: 100%;
+  min-width: 0;
+  max-width: 11ch;
   padding: 0;
   border: 0;
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label-lg);
-  font-weight: var(--weight-medium);
-  line-height: 1.5;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink3);
-  cursor: pointer;
-}
-
-.bfh-onb__skip:hover {
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: right;
   color: var(--ink);
+  outline: none;
+  caret-color: var(--ink);
+}
+/* The field hugs its figure, so the currency sign sits right beside it. */
+@supports (field-sizing: content) {
+  .bfh-onb__amountinput {
+    width: auto;
+    min-width: 1ch;
+    field-sizing: content;
+  }
+}
+.bfh-onb__amountinput::placeholder {
+  color: rgb(var(--ink-c) / 0.25);
+}
+.bfh-onb__amountrow:focus-within {
+  background: rgb(var(--ink-c) / 0.025);
 }
 
-/* ---- Step 4: the assistant ----------------------------------------------- */
-
-.bfh-onb__features {
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-  border: var(--hairline) solid var(--b);
-  border-radius: 12px;
-  list-style: none;
-}
+/* ---- Step 4: assistant ---------------------------------------------- */
 
 .bfh-onb__feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 13px 14px;
-  border-bottom: var(--hairline) solid var(--b);
-}
-
-.bfh-onb__feature:last-child {
-  border-bottom: 0;
-}
-
-.bfh-onb__featureicon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: var(--hairline) solid var(--b);
-  border-radius: 7px;
-  background: var(--bg);
-  color: var(--ink2);
-}
-
-.bfh-onb__featurebody {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.bfh-onb__featurename {
-  font-size: var(--fs-small);
-  font-weight: var(--weight-medium);
-  line-height: 1.3;
-  color: var(--ink);
-}
-
-.bfh-onb__featuredesc {
-  margin-top: 2px;
-  font-size: var(--fs-caption);
-  line-height: 1.4;
-  color: var(--ink2);
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
 }
 
 .bfh-onb__shortcut {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  margin: 12px 0 0;
-  padding: 9px 12px;
-  border: var(--hairline) solid var(--b);
-  border-radius: 8px;
-  background: var(--bg);
-  font-size: var(--fs-caption);
-  color: var(--ink2);
-}
-
-.bfh-onb__shortcut svg {
-  flex: none;
-  color: var(--ink3);
+  margin-top: -2px;
 }
 
 .bfh-onb__kbd {
-  padding: 1px 6px;
-  border: var(--hairline) solid var(--b2);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--weight-medium);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--btn-tile-bg, #fff);
+  box-shadow: var(--btn-tile-edge);
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-semibold);
   color: var(--ink);
 }
 
-.bfh-onb__try {
-  align-self: flex-start;
-  margin-top: 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label-lg);
-  font-weight: var(--weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink2);
-  cursor: pointer;
+/* ---- Done ------------------------------------------------------------ */
+
+.bfh-onb__panel--done .bfh-onb__head {
+  margin-top: 4vh;
 }
 
-.bfh-onb__try:hover {
-  color: var(--ink);
+.bfh-onb__tick svg {
+  display: block;
+  overflow: visible;
 }
-
-/* ---- Step 5: done -------------------------------------------------------- */
-
-.bfh-onb__panel--done {
-  align-items: center;
-  text-align: center;
+.bfh-onb__tickring {
+  fill: var(--ink);
+  transform-origin: 26px 26px;
 }
-
-.bfh-onb__tick {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 20px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.bfh-onb__donehead {
-  margin: 0 0 6px;
-  font-size: 18px;
-  font-weight: var(--weight-medium);
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-.bfh-onb__donesub {
-  margin: 0;
-  font-size: var(--fs-body-sm);
-  line-height: 1.5;
-  color: var(--ink2);
-}
-
-/* What was entered, so the last screen confirms rather than only congratulates. */
-.bfh-onb__summary {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  margin: 20px 0 0;
-  border-top: var(--hairline) solid var(--b);
-  text-align: left;
+.bfh-onb__tickmark {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 0;
 }
 
 .bfh-onb__summary > div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: var(--hairline) solid var(--b);
+  gap: 16px;
+  padding: 14px 16px;
 }
-
 .bfh-onb__summary dt {
-  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--ink2);
 }
-
 .bfh-onb__summary dd {
   margin: 0;
-  font-size: var(--fs-body-sm);
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--ink);
 }
 
-/* ---- Zone 3: footer ------------------------------------------------------ */
+/* ---- Footer ------------------------------------------------------- */
 
+/* Pinned under the thumb on a phone, fading the list out as it slides
+   beneath, like the bottom of an iOS setup screen. */
 .bfh-onb__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: auto;
-  padding: 16px 0 36px;
-}
-
-.bfh-onb__panel--done .bfh-onb__foot {
-  width: 100%;
-  gap: 8px;
+  gap: 4px;
+  margin: auto calc(var(--onb-pad) * -1) 0;
+  padding: 28px var(--onb-pad) calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 72%, color-mix(in srgb, var(--bg) 0%, transparent));
 }
 
 .bfh-onb__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  padding: 14px;
+  height: 52px;
   border: 0;
-  border-radius: 9px;
-  background: var(--ink);
-  font-family: var(--font-sans);
-  font-size: var(--fs-body-sm);
-  font-weight: var(--weight-medium);
-  line-height: 1;
-  color: var(--bg);
+  border-radius: 14px;
+  background: var(--btn-primary-bg, var(--ink));
+  box-shadow: var(--btn-primary-edge, none);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+  color: var(--invert-fg);
   cursor: pointer;
-  transition: opacity 0.15s var(--ease-out-soft);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms var(--ease-out-soft),
+    transform 140ms var(--ease-out-soft),
+    opacity 160ms var(--ease-out-soft);
 }
-
-.bfh-onb__cta:hover {
-  opacity: 0.85;
+.bfh-onb__cta:hover:not(:disabled) {
+  background: var(--btn-primary-hover, var(--ink));
 }
-
+.bfh-onb__cta:active:not(:disabled) {
+  transform: scale(0.98);
+}
 .bfh-onb__cta:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: progress;
+}
+.bfh-onb__cta + .bfh-onb__cta {
+  margin-top: 6px;
 }
 
-.bfh-onb__cta--ghost {
-  border: var(--hairline) solid var(--b);
-  background: transparent;
+.bfh-onb__cta--secondary {
+  background: var(--btn-tile-bg, #fff);
+  box-shadow: var(--btn-tile-edge);
   color: var(--ink);
 }
+.bfh-onb__cta--secondary:hover:not(:disabled) {
+  background: var(--btn-tile-hover, var(--card));
+}
 
-.bfh-onb__back {
-  padding: 0;
+.bfh-onb__skip {
+  height: 44px;
   border: 0;
+  border-radius: 12px;
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--fs-caption);
+  font-family: inherit;
+  font-size: var(--fs-body);
   font-weight: var(--weight-medium);
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink3);
+  color: var(--ink2);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 160ms var(--ease-out-soft),
+    background-color 160ms var(--ease-out-soft);
 }
-
-.bfh-onb__back:hover {
+.bfh-onb__skip:hover {
   color: var(--ink);
+  background: var(--onb-row);
 }
 
-/* The default ring is a dark edge in exactly the place the selected card grows
-   one, so a focused Business card read as a chosen Business card. Offset and
-   lighter, it cannot be mistaken for the choice. */
+/* ---- Focus ------------------------------------------------------- */
+
+/* A soft halo rather than a hard ring, so a focused row never reads as the
+   chosen row. Keyboard only. */
 .bfh-onb__option:focus-visible,
+.bfh-onb__currencyopt:focus-visible,
 .bfh-onb__cta:focus-visible,
-.bfh-onb__back:focus-visible,
 .bfh-onb__skip:focus-visible,
-.bfh-onb__try:focus-visible,
-.bfh-onb__input:focus-visible {
-  outline: 2px solid var(--ink3);
+.bfh-onb__navback:focus-visible {
+  outline: 2px solid rgb(var(--ink-c) / 0.5);
   outline-offset: 2px;
 }
-
-.bfh-onb__option:focus:not(:focus-visible),
-.bfh-onb__cta:focus:not(:focus-visible) {
+.bfh-onb__option:focus-visible {
   outline: none;
+  box-shadow: inset 0 0 0 2px rgb(var(--ink-c) / 0.22);
+}
+
+/* ---- Desktop: the column on a card --------------------------------- */
+
+@media (min-width: 768px) {
+  .bfh-onb {
+    --onb-pad: 40px;
+    display: grid;
+    place-items: center;
+    padding: 40px 24px;
+    background: var(--surface-fill);
+  }
+
+  .bfh-onb__card {
+    width: min(100%, 520px);
+    min-height: min(740px, calc(100dvh - 80px));
+    overflow: clip;
+    border-radius: 28px;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.06),
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 30px 80px -24px rgb(0 0 0 / 0.22);
+  }
+
+  .bfh-onb__bar {
+    height: 60px;
+    padding: 0 20px;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .bfh-onb__body {
+    padding-top: 16px;
+  }
+
+  .bfh-onb__foot {
+    position: static;
+    padding: 28px var(--onb-pad) 36px;
+    background: none;
+  }
+
+  .bfh-onb__title {
+    font-size: 30px;
+  }
+}
+
+@media (min-width: 768px) and (prefers-color-scheme: dark) {
+  :root:not(.light) .bfh-onb {
+    background: rgb(0 0 0);
+  }
+  :root:not(.light) .bfh-onb__card {
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255 / 0.1),
+      0 30px 80px -24px rgb(0 0 0 / 0.7);
+  }
+}
+@media (min-width: 768px) {
+  :root.dark .bfh-onb {
+    background: rgb(0 0 0);
+  }
+  :root.dark .bfh-onb__card {
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255 / 0.1),
+      0 30px 80px -24px rgb(0 0 0 / 0.7);
+  }
+}
+
+/* Short phones in landscape, or a desktop window with little height: the
+   hero gives up its glyph before the question does. */
+@media (max-height: 640px) {
+  .bfh-onb__glyph,
+  .bfh-onb__logo {
+    display: none;
+  }
+  .bfh-onb__title {
+    margin-top: 4px;
+  }
+  .bfh-onb__head {
+    margin-bottom: 20px;
+  }
+}
+
+/* ---- Motion --------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes bfh-onb-in {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+      filter: blur(3px);
+    }
+  }
+  @keyframes bfh-onb-in-back {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+      filter: blur(3px);
+    }
+  }
+  @keyframes bfh-onb-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes bfh-onb-pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+  }
+  @keyframes bfh-onb-draw {
+    from {
+      stroke-dashoffset: 36;
+    }
+  }
+
+  /* Keyed on the step, so React swaps the node and this replays on every
+     move; going back slides the other way. */
+  .bfh-onb__body {
+    animation: bfh-onb-in 460ms var(--onb-ease) both;
+  }
+  .bfh-onb__body[data-back='true'] {
+    animation-name: bfh-onb-in-back;
+  }
+  .bfh-onb__panel > * {
+    animation: bfh-onb-rise 520ms var(--onb-ease) both;
+  }
+  .bfh-onb__panel > :nth-child(1) {
+    animation-delay: 60ms;
+  }
+  .bfh-onb__panel > :nth-child(2) {
+    animation-delay: 110ms;
+  }
+  .bfh-onb__panel > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .bfh-onb__panel > :nth-child(n + 4) {
+    animation-delay: 200ms;
+  }
+  .bfh-onb__tickring {
+    animation: bfh-onb-pop 560ms var(--onb-ease) 120ms both;
+  }
+  .bfh-onb__tickmark {
+    animation: bfh-onb-draw 420ms var(--onb-ease) 460ms both;
+  }
 }
