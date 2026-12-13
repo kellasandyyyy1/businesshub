@@ -1453,3 +1453,234 @@
   font-variant-numeric: tabular-nums;
   color: var(--ink3);
 }
+
+/* ==========================================================================
+   Confirm cards, Sidekick register. The assistant hands over a small,
+   finished preview: what it is, the figure, the details in a labelled
+   list, and two compact buttons on the right. Later in the file, so these
+   settle the earlier rules without rewriting them.
+   ========================================================================== */
+
+.bfh-confirm {
+  animation: bfh-confirm-rise 420ms var(--ease-sheet) both;
+}
+@keyframes bfh-confirm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.bfh-confirm__card {
+  padding: 12px 14px 14px;
+  border: var(--hairline) solid var(--b);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.22);
+}
+
+.bfh-confirm__head {
+  margin: -4px -6px 0 0;
+}
+.bfh-confirm__eyebrow {
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  color: var(--ink2);
+}
+.bfh-confirm__badge {
+  padding: 1px 7px;
+  border: 0;
+  background: var(--btn-tint);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  color: var(--ink2);
+}
+.bfh-confirm__close {
+  width: 28px;
+  height: 28px;
+}
+
+.bfh-confirm__details {
+  gap: 12px;
+  margin-top: 10px;
+}
+.bfh-confirm__icon {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--btn-tint);
+  color: var(--ink);
+}
+.bfh-confirm__name {
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+.bfh-confirm__meta {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.bfh-confirm__amount {
+  font-size: 17px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+.bfh-confirm__amount[data-tone='pos'] {
+  color: var(--pos);
+}
+
+/* The details as an inset grouped list: label left, value right, one
+   hairline between rows. Nothing is cut short to fit one line. */
+.bfh-confirm__fields,
+.bfh-recordcard__diff {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--btn-tint);
+}
+.bfh-confirm__field,
+.bfh-recordcard__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.bfh-confirm__field + .bfh-confirm__field,
+.bfh-recordcard__row + .bfh-recordcard__row {
+  border-top: var(--hairline) solid rgb(var(--ink-c) / 0.08);
+}
+.bfh-confirm__field dt,
+.bfh-recordcard__row dt {
+  flex: none;
+  color: var(--ink3);
+}
+.bfh-confirm__field dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink);
+}
+
+.bfh-recordcard__choices {
+  border: 0;
+  border-radius: 12px;
+  background: var(--btn-tint);
+}
+.bfh-recordcard__choices li + li {
+  border-top: var(--hairline) solid rgb(var(--ink-c) / 0.08);
+}
+.bfh-recordcard__ask {
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+.bfh-confirm__note {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Two compact buttons, right-aligned, in the app's button materials. */
+.bfh-confirm__actions {
+  justify-content: flex-end;
+  min-height: 36px;
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
+}
+.bfh-confirm__edit,
+.bfh-confirm__save {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--btn-radius);
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  transition:
+    transform 420ms var(--nav-spring, var(--ease-out-soft)),
+    background-color var(--duration-micro) var(--ease-out-soft);
+}
+.bfh-confirm__edit:active,
+.bfh-confirm__save:active {
+  transform: scale(0.95);
+  transition-duration: 100ms;
+}
+.bfh-confirm__edit {
+  background: var(--btn-tile-bg);
+  box-shadow: var(--btn-tile-edge);
+  color: var(--ink);
+}
+.bfh-confirm__edit:hover {
+  background: var(--btn-tile-hover);
+}
+.bfh-confirm__save {
+  background: var(--btn-primary-bg);
+  box-shadow: var(--btn-primary-edge);
+  color: var(--invert-fg);
+}
+.bfh-confirm__save:hover {
+  background: var(--btn-primary-hover);
+  opacity: 1;
+}
+.bfh-confirm__saving {
+  flex: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.bfh-confirm__saveall {
+  min-height: 40px;
+  border-radius: var(--btn-radius);
+  background: var(--btn-primary-bg);
+  box-shadow: var(--btn-primary-edge);
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+}
+
+.bfh-confirm__saved {
+  font-size: 14px;
+}
+.bfh-confirm__saved svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--pos-bg);
+  color: var(--pos);
+}
+
+@media (max-width: 767px) {
+  .bfh-confirm__edit,
+  .bfh-confirm__save {
+    min-height: 40px;
+    padding: 0 16px;
+  }
+}
+
+/* A long title wraps to a second line rather than losing its end. */
+.bfh-confirm__card .bfh-confirm__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.bfh-confirm__field,
+.bfh-recordcard__row {
+  min-height: 36px;
+  padding: 7px 0;
+}
