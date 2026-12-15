@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Rendered to public/og.png by capture-og.mjs. Not part of the site. -->
+    <script type="module">
+      import '/site/landing.css'
+      import '@fontsource-variable/inter/opsz.css'
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      .og {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        align-items: center;
+        gap: 40px;
+        height: 630px;
+        padding: 0 80px;
+        box-sizing: border-box;
+        background: var(--bg);
+        font-family: 'Inter Variable', -apple-system, sans-serif;
+      }
+      .og h1 {
+        margin: 28px 0 0;
+        font-size: 64px;
+        font-weight: 500;
+        line-height: 1.02;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+      .og p {
+        margin: 24px 0 0;
+        font-size: 24px;
+        color: var(--ink2);
+      }
+      .og .lp-brand {
+        font-size: 28px;
+      }
+      .og .lp-phone {
+        width: 300px;
+        margin-top: 140px;
+        justify-self: center;
+      }
+    </style>
+  </head>
+  <body class="lp">
+    <div class="og">
+      <div>
+        <span class="lp-brand"><img src="/favicon.svg" width="40" height="40" alt="" /><span>Dual</span></span>
+        <h1>Your business money and your own money. Finally apart.</h1>
+        <p>dualfinance.site</p>
+      </div>
+      <div class="lp-phone">
+        <div class="lp-phone__screen">
+          <picture><img src="/landing/m-business-light.webp" width="780" height="1688" alt="" /></picture>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

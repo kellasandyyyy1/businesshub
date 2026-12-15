@@ -7,6 +7,7 @@
  */
 
 import { navAnchor } from './appMap'
+import { routerPathname } from '../config/base'
 
 const WAIT_MS = 1500
 const POLL_MS = 60
@@ -98,7 +99,7 @@ export async function showMe(entry, { navigate, profile, onArrive } = {}) {
   onArrive?.()
 
   const anchor = entry.kind === 'page' && route ? navAnchor(pathOf(route)) : entry.anchor
-  const onRoute = () => !route || window.location.pathname === pathOf(route)
+  const onRoute = () => !route || routerPathname() === pathOf(route)
 
   const target = await waitFor(() => {
     if (!onRoute()) return null

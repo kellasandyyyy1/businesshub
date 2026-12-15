@@ -10,6 +10,7 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 
+import { APP_BASE } from '../../config/base'
 import { useProfile } from '../../context/ProfileContext'
 import { useToast } from '../../context/ToastContext'
 import { db, putSetting } from '../../db/db'
@@ -78,7 +79,7 @@ function ClearModal({ counts, onBackup, onClose }) {
     await clearAll(db)
     // A hard reload is the honest way back: every hook is holding rows that
     // no longer exist.
-    window.location.assign('/')
+    window.location.assign(`${APP_BASE}/`)
   }
 
   return (

@@ -2,8 +2,9 @@
   "name": "Dual Finance",
   "short_name": "Dual",
   "description": "Business and personal finance tracking in one app.",
-  "start_url": "/",
-  "scope": "/",
+  "id": "/",
+  "start_url": "/webapp/",
+  "scope": "/webapp/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0a0a0a",
@@ -93,9 +94,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Add Transaction",
-      "short_name": "Add",
-      "url": "/?action=add-transaction",
+      "name": "Add expense",
+      "short_name": "Expense",
+      "url": "/webapp/?action=add-expense",
       "icons": [
         {
           "src": "/icons/icon-96.png",
@@ -105,9 +106,9 @@
       ]
     },
     {
-      "name": "Dashboard",
-      "short_name": "Dashboard",
-      "url": "/",
+      "name": "Add income",
+      "short_name": "Income",
+      "url": "/webapp/?action=add-income",
       "icons": [
         {
           "src": "/icons/icon-96.png",
@@ -117,9 +118,9 @@
       ]
     },
     {
-      "name": "Invoices",
-      "short_name": "Invoices",
-      "url": "/invoices",
+      "name": "Ask Dual",
+      "short_name": "Ask",
+      "url": "/webapp/?action=ask",
       "icons": [
         {
           "src": "/icons/icon-96.png",

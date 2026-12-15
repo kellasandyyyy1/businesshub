@@ -68,3 +68,43 @@ computed on the device and never needed the server.
   `GROQ_API_KEY`, and keep the old value out of the repo.
 
 `.env` is gitignored and should stay that way.
+
+## 5. Landing page and /webapp
+
+The site is two pages on one origin:
+
+| Path | Source | What it is |
+| --- | --- | --- |
+| `/` | `index.html`, `site/` | Marketing landing, static, no React. Indexable. |
+| `/webapp/` | `webapp/index.html`, `src/` | The app. `noindex`. React Router runs with `basename="/webapp"`. |
+| `/privacy` | `privacy/index.html` | Privacy policy. |
+| `/terms` | `terms/index.html` | Terms of use. |
+
+`vercel.json` rewrites `/webapp/*` to the app's HTML and 308-redirects every
+old app path (`/settings`, `/transactions?…`, `/personal/goals`, …) to its
+`/webapp/` twin, keeping the query string. `/?action=…` (old home screen
+shortcuts) goes to `/webapp/?action=…`.
+
+Installed apps never see the landing: the manifest's `start_url` and `scope`
+are `/webapp/` (its `id` stays `/`, so existing installs update in place), the
+landing sends any standalone launch on to `/webapp/` before it paints, and the
+service worker only answers app navigations with the app shell. Data is
+unaffected: IndexedDB belongs to the origin, not the path.
+
+**After deploying, check by hand** that `/settings?section=data` answers 308
+with that query intact, and that `businesshub.kelas.site` redirects.
+
+### Refreshing the screenshots
+
+The landing shows real app screens, seeded with invented demo data
+(`scripts/landing/seed.js`). With `npm run dev` running:
+
+```
+npm run capture:screens   # public/landing/*.avif|webp, light and dark, phone and desktop
+npm run capture:og        # public/og.png, the share image
+```
+
+Both use the Chrome or Edge already installed (no browser download) and a
+throwaway profile, so your own data is never touched.
+`node scripts/landing/check-landing.mjs` checks every test width for
+horizontal scroll, alt text and tap target size.

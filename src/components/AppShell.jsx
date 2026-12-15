@@ -2,6 +2,7 @@ import { IconMessageCircle } from './icons'
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
+import { routerPathname } from '../config/base'
 import { useAssistantActions } from '../context/AssistantActionsContext'
 import { PeriodProvider } from '../context/PeriodContext'
 import { useProfile } from '../context/ProfileContext'
@@ -59,21 +60,31 @@ export default function AppShell() {
   // deliver any that have crossed their threshold.
   useNotifications()
 
-  // The manifest's "Add Transaction" shortcut lands here with ?action=; the
-  // form itself lives on the transactions page, which already opens it on
-  // ?new=1.
+  // The manifest's shortcuts land here with ?action=. Expense and income open
+  // the add form over the dashboard, already on that type; "ask" opens the
+  // assistant. add-transaction is the old shortcut, still on installs whose
+  // manifest has not refreshed yet.
+  const action = params.get('action')
   useEffect(() => {
-    if (params.get('action') !== 'add-transaction') return
+    if (!action) return
     setParams({}, { replace: true })
-    navigate(addTransactionPath, { replace: true })
-  }, [params, setParams, navigate])
+    if (action === 'add-expense') setQuickAdd({ type: 'expense' })
+    else if (action === 'add-income') setQuickAdd({ type: 'income' })
+    else if (action === 'ask') openAssistant()
+    else if (action === 'add-transaction') navigate(addTransactionPath, { replace: true })
+    // Only the action itself should fire this; the path and helpers it reads
+    // are stable for the one render that matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [action])
 
   // Tapping a notification while the app is already open should move the app,
   // not spawn a second window, the worker posts the destination back here.
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return undefined
     const onMessage = (event) => {
-      if (event.data?.type === 'NAVIGATE' && event.data.link) navigate(event.data.link)
+      // The worker sends a router path; an older worker may still send the
+      // full /webapp URL, which the router would read as a nested route.
+      if (event.data?.type === 'NAVIGATE' && event.data.link) navigate(routerPathname(event.data.link))
     }
     navigator.serviceWorker.addEventListener('message', onMessage)
     return () => navigator.serviceWorker.removeEventListener('message', onMessage)

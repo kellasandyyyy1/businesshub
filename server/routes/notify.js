@@ -65,7 +65,8 @@ router.post('/', async (req, res) => {
   const result = await sendPush(sub, {
     title,
     body: body || '',
-    link: link || '/',
+    // App routes live under /webapp; the worker prefixes bare routes too.
+    link: link || '/webapp/',
     type,
     icon: '/icons/icon-192.png',
     // A notification badge is masked to a square silhouette; the wordmark used

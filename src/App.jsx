@@ -27,6 +27,7 @@ import PersonalNetWorth from './pages/personal/PersonalNetWorth'
 import PersonalReports from './pages/personal/PersonalReports'
 import PersonalTransactions from './pages/personal/PersonalTransactions'
 import { db } from './db/db'
+import { APP_BASE } from './config/base'
 
 // Reports and Insights carry the heaviest logic and are the least visited;
 // they load on demand rather than in the first bundle.
@@ -78,6 +79,21 @@ function useOpenCount() {
   }, [])
 }
 
+/**
+ * Tells the landing page at "/" that this browser has a set-up app, so its
+ * button can read "Go to your dashboard". Same origin, so it can read this.
+ */
+function useReturningFlag(onboarded) {
+  useEffect(() => {
+    if (!onboarded) return
+    try {
+      localStorage.setItem('dual-onboarded', '1')
+    } catch {
+      // The landing simply keeps its first-visit wording.
+    }
+  }, [onboarded])
+}
+
 export default function App() {
   useOpenCount()
   const initiallyNeedsOnboarding = useNeedsOnboarding()
@@ -92,12 +108,14 @@ export default function App() {
     }
   }, [initiallyNeedsOnboarding, showOnboarding])
 
+  useReturningFlag(showOnboarding === false)
+
   // Nothing renders until the answer is known, so the app never flashes the
   // dashboard on its way to the setup screen.
   if (showOnboarding === null) return null
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={APP_BASE}>
       {showOnboarding ? (
         <Onboarding onDone={() => setShowOnboarding(false)} />
       ) : (
