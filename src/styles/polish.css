@@ -351,7 +351,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink2);
   cursor: pointer;
@@ -401,7 +400,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
   cursor: pointer;
@@ -465,13 +463,13 @@
 
 .bfh-modepick__card:hover {
   border-color: var(--b2);
-  background: var(--card);
+  background: var(--surface-fill);
 }
 
 .bfh-modepick__card[data-selected='true'] {
   border: 1.5px solid var(--ink);
   padding: calc(16px - 1px);
-  background: var(--card);
+  background: var(--surface-fill);
 }
 
 .bfh-modepick__circle {
@@ -528,7 +526,6 @@
   border-radius: 20px;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }

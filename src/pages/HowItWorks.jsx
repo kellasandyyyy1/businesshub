@@ -24,7 +24,7 @@ import {
   IconUsers,
   IconWallet,
   IconWaveSine,
-} from '@tabler/icons-react'
+} from '../components/icons'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 

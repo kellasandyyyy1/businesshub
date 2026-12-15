@@ -44,7 +44,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
   cursor: pointer;
@@ -319,7 +318,6 @@
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink2);
 }
@@ -339,7 +337,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   cursor: pointer;
   transition: color var(--duration-micro) var(--ease-out-soft);
@@ -395,7 +392,6 @@
 }
 
 .bfh-forecast__tabs .bfh-period {
-  text-transform: uppercase;
 }
 
 .bfh-summary--4 {

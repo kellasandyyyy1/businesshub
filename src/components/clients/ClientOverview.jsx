@@ -1,4 +1,4 @@
-import { IconMail, IconMapPin, IconPhone } from '@tabler/icons-react'
+import { IconMail, IconMapPin, IconPhone } from '../icons'
 import { useEffect, useState } from 'react'
 
 import RevenueChart from './RevenueChart'

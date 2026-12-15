@@ -26,8 +26,11 @@
 @import './styles/overview.css';
 @import './styles/signal.css';
 @import './styles/payments.css';
+@import './styles/wallet.css';
 @import './styles/toast.css';
 @import './styles/help.css';
+@import './styles/buttons.css';
+@import './styles/segmented.css';
 
 /* Tailwind is used for utility layout only.
    Every color comes from the tokens above, never from Tailwind's palette. */

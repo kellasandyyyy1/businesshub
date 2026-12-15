@@ -8,7 +8,7 @@ import {
   IconCreditCard,
   IconDeviceMobile,
   IconWallet,
-} from '@tabler/icons-react'
+} from '../components/icons'
 
 /**
  * What a payment method looks like.
@@ -115,8 +115,59 @@ export function withIds(list = []) {
     .map((m) => {
       const id = m.id ?? methodId(m.name, ids)
       ids.push(id)
-      return { id, name: String(m.name).trim(), active: m.active !== false }
+      return { ...accountFields(m), id, name: String(m.name).trim(), active: m.active !== false }
     })
+}
+
+/* -------------------------------------------------------------------------
+   Balance tracking, the Wallet page
+
+   A method can also be tracked as an account. Its balance is never fetched
+   from anywhere, Dual connects to nothing: it is the last figure the person
+   stated (`balance`, at the moment `balanceAsOf`) plus every entry recorded
+   against the method after that moment. For a credit card the stated figure
+   is what is owed, and the card's limit gives what is still available.
+
+     account: { kind, balance, balanceAsOf, limit, dueDay, last4 }
+
+   The whole block is optional and absent on an untracked method.
+   ------------------------------------------------------------------------- */
+
+/** What a tracked account is. Decides which way an expense moves its figure. */
+export const ACCOUNT_KINDS = [
+  { value: 'debit', label: 'Debit or bank' },
+  { value: 'credit', label: 'Credit card' },
+  { value: 'ewallet', label: 'E-wallet' },
+  { value: 'cash', label: 'Cash' },
+]
+
+const KIND_VALUES = new Set(ACCOUNT_KINDS.map((k) => k.value))
+
+/** Only the account block, cleaned, so a bad write cannot leak odd fields in. */
+function accountFields(m) {
+  const a = m?.account
+  if (!a || !KIND_VALUES.has(a.kind)) return {}
+  const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0)
+  const day = Math.round(Number(a.dueDay))
+  return {
+    account: {
+      kind: a.kind,
+      balance: num(a.balance),
+      balanceAsOf: typeof a.balanceAsOf === 'string' ? a.balanceAsOf : new Date().toISOString(),
+      limit: a.kind === 'credit' ? Math.max(0, num(a.limit)) : null,
+      dueDay: a.kind === 'credit' && day >= 1 && day <= 31 ? day : null,
+      last4: /^\d{4}$/.test(String(a.last4 ?? '')) ? String(a.last4) : '',
+    },
+  }
+}
+
+/** A sensible first guess at what a method is, from its name. */
+export function guessAccountKind(name = '') {
+  if (/credit/i.test(name)) return 'credit'
+  const { slug } = paymentKind(name)
+  if (slug === 'cash') return 'cash'
+  if (['gcash', 'maya', 'grabpay', 'shopeepay', 'paypal', 'wallet'].includes(slug)) return 'ewallet'
+  return 'debit'
 }
 
 /** The list as Settings holds it, or the defaults when it was never edited. */

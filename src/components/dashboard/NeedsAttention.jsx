@@ -3,7 +3,7 @@ import {
   IconChevronRight,
   IconClockPause,
   IconFileInvoice,
-} from '@tabler/icons-react'
+} from '../icons'
 import { useNavigate } from 'react-router-dom'
 
 import { formatCurrency } from '../../lib/format'

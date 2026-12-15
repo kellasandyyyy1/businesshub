@@ -1,4 +1,4 @@
-import { IconAlertCircle, IconKey } from '@tabler/icons-react'
+import { IconAlertCircle, IconKey } from '../icons'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 

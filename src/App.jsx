@@ -18,6 +18,7 @@ import Income from './pages/Income'
 import Invoices from './pages/Invoices'
 import Settings from './pages/Settings'
 import Transactions from './pages/Transactions'
+import Wallet from './pages/Wallet'
 import PersonalDashboard from './pages/personal/PersonalDashboard'
 import PersonalExpenses from './pages/personal/PersonalExpenses'
 import PersonalGoals from './pages/personal/PersonalGoals'
@@ -151,6 +152,7 @@ export default function App() {
 
           {/* Neither profile owns these; both need them. */}
           <Route path="/overview" element={<Overview />} />
+          <Route path="/wallet" element={<Wallet />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/settings" element={<Settings />} />
           {/* An unknown path would otherwise render nothing at all, not even

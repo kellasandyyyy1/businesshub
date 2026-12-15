@@ -4,12 +4,13 @@ import {
   IconCheck,
   IconFileInvoice,
   IconPigMoney,
+  IconSparkles,
   IconTarget,
   IconTargetArrow,
   IconTrendingDown,
   IconUser,
   IconX,
-} from '@tabler/icons-react'
+} from '../icons'
 import { useEffect, useState } from 'react'
 
 import { categoryIcon } from '../../config/categoryIcons'
@@ -28,9 +29,10 @@ const dayLabel = (iso) => (iso === new Date().toISOString().slice(0, 10) ? 'Toda
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
 /**
- * What each kind of card says. Every card has the same anatomy, an eyebrow,
- * an icon, a title, one line of context and a figure, so the person learns
- * to read one and can read them all.
+ * What each kind of card says. Every card has the same anatomy: an eyebrow,
+ * an icon, a title with one quiet line under it, the figure, and then the
+ * details as a short labelled list, so nothing important hides behind an
+ * ellipsis and the person learns to read one card and can read them all.
  */
 function describe(card, { symbol, categoryIcons }) {
   const { prefill: p, existing } = card
@@ -44,9 +46,15 @@ function describe(card, { symbol, categoryIcons }) {
         eyebrow: 'Add transaction',
         Icon: categoryIcon(categoryIcons[p.category]),
         title: p.category || p.description || 'Transaction',
-        meta: [p.category && p.description, TYPE_WORD[p.type], dayLabel(p.date), SIDE_WORD[p.profile]],
+        subtitle: p.category ? p.description : null,
+        fields: [
+          ['Type', TYPE_WORD[p.type]],
+          ['Date', dayLabel(p.date)],
+          ['Profile', SIDE_WORD[p.profile]],
+        ],
         figure: amount > 0 ? signedLabel(signed, symbol) : 'Not set',
-        saveLabel: 'Save transaction',
+        tone: p.type === 'income' ? 'pos' : null,
+        saveLabel: 'Save',
       }
     }
     case 'UPDATE_GOAL':
@@ -54,22 +62,28 @@ function describe(card, { symbol, categoryIcons }) {
         eyebrow: existing ? 'Update goal' : 'New goal',
         Icon: IconTarget,
         title: p.name || 'Savings goal',
-        meta: [
-          existing && Number(existing.target) !== p.target ? `Was ${money(existing.target)}` : null,
-          p.deadline ? `By ${formatDate(p.deadline)}` : 'No deadline',
+        subtitle: 'Savings goal',
+        fields: [
+          existing && Number(existing.target) !== p.target && ['Target was', money(existing.target)],
+          ['Deadline', p.deadline ? formatDate(p.deadline) : 'None'],
+          p.current > 0 && ['Saved so far', money(p.current)],
         ],
         figure: p.target ? money(p.target) : 'Not set',
-        note: p.current > 0 ? `${money(p.current)} saved so far` : null,
-        saveLabel: existing ? 'Update goal' : 'Save goal',
+        saveLabel: existing ? 'Update' : 'Save',
       }
     case 'ADD_SAVINGS_ENTRY':
       return {
         eyebrow: 'Savings deposit',
         Icon: IconPigMoney,
-        title: existing ? `Toward ${existing.name}` : p.goalName || 'Savings',
-        meta: [dayLabel(p.date), existing && `${money(existing.current ?? 0)} → ${money((Number(existing.current) || 0) + p.amount)}`],
+        title: existing ? existing.name : p.goalName || 'Savings',
+        subtitle: 'Deposit',
+        fields: [
+          ['Date', dayLabel(p.date)],
+          existing && ['Balance', `${money(existing.current ?? 0)} → ${money((Number(existing.current) || 0) + p.amount)}`],
+        ],
         figure: p.amount ? signedLabel(p.amount, symbol) : 'Not set',
-        saveLabel: 'Save deposit',
+        tone: 'pos',
+        saveLabel: 'Save',
         fixLabel: 'Create goal',
       }
     case 'SET_BUDGET':
@@ -77,19 +91,28 @@ function describe(card, { symbol, categoryIcons }) {
         eyebrow: existing ? 'Update budget' : 'Set budget',
         Icon: p.category ? categoryIcon(categoryIcons[p.category]) : IconTargetArrow,
         title: p.category || 'Budget',
-        meta: [PERIOD_WORD[p.period], 'Business', existing && `Was ${money(existing.amount)}`],
+        subtitle: 'Spending limit',
+        fields: [
+          ['Repeats', PERIOD_WORD[p.period]],
+          ['Profile', 'Business'],
+          existing && ['Was', money(existing.amount)],
+        ],
         figure: p.amount ? `${money(p.amount)} ${PERIOD_SUFFIX[p.period]}` : 'Not set',
-        saveLabel: existing ? 'Update budget' : 'Save budget',
+        saveLabel: existing ? 'Update' : 'Save',
       }
     case 'ADD_INVOICE':
       return {
         eyebrow: 'New invoice',
         Icon: IconFileInvoice,
         title: p.clientName || 'Client',
-        meta: [clip(p.description, 40), `Due ${formatDate(p.dueDate)}`],
+        subtitle: clip(p.description || '', 60) || null,
+        fields: [
+          ['Due', formatDate(p.dueDate)],
+          p.rate && p.tax > 0 && ['Subtotal', money(p.subtotal)],
+          p.rate && p.tax > 0 && ['Tax', `${p.taxRate}%`],
+        ],
         figure: p.rate ? money(p.total) : 'Not set',
         badge: 'Draft',
-        note: p.rate && p.tax > 0 ? `${money(p.subtotal)} + ${p.taxRate}% tax` : null,
         saveLabel: 'Save draft',
       }
     case 'ADD_CLIENT':
@@ -97,7 +120,12 @@ function describe(card, { symbol, categoryIcons }) {
         eyebrow: 'Add client',
         Icon: IconUser,
         title: p.name || 'Client',
-        meta: [p.company !== p.name && p.company, p.email || p.phone, 'Business'],
+        subtitle: p.company !== p.name ? p.company : null,
+        fields: [
+          p.email && ['Email', p.email],
+          p.phone && ['Phone', p.phone],
+          ['Profile', 'Business'],
+        ],
         figure: null,
         saveLabel: 'Save client',
       }
@@ -106,19 +134,25 @@ function describe(card, { symbol, categoryIcons }) {
         eyebrow: 'Transfer',
         Icon: IconArrowsExchange,
         title: 'Business → Personal',
-        meta: [dayLabel(p.date), 'Owner draw / salary'],
+        subtitle: 'Owner draw or salary',
+        fields: [['Date', dayLabel(p.date)]],
         figure: p.amount ? money(p.amount) : 'Not set',
         note: 'Recorded on both sides: an expense to the business, income to you.',
-        saveLabel: 'Save transfer',
+        saveLabel: 'Save',
       }
     case 'UPDATE_NET_WORTH':
       return {
         eyebrow: existing ? 'Update net worth' : 'Net worth entry',
         Icon: p.type === 'liability' ? IconTrendingDown : IconChartBar,
         title: p.name || 'Entry',
-        meta: [p.category, p.type === 'liability' ? 'Liability' : 'Asset', existing && `Was ${money(existing.amount)}`],
+        subtitle: p.category || null,
+        fields: [
+          ['Kind', p.type === 'liability' ? 'Liability' : 'Asset'],
+          existing && ['Was', money(existing.amount)],
+        ],
         figure: p.amount ? signedLabel(p.type === 'liability' ? -p.amount : p.amount, symbol) : 'Not set',
-        saveLabel: existing ? 'Update entry' : 'Save entry',
+        tone: p.type === 'liability' ? null : 'pos',
+        saveLabel: existing ? 'Update' : 'Save',
       }
     default:
       return null
@@ -149,7 +183,7 @@ export default function ActionConfirmCard({ card, symbol, categoryIcons = {}, ca
   if (!view) return null
   const { Icon } = view
   const collapsed = status === 'dismissed' || folded
-  const meta = view.meta.filter(Boolean).join(' · ')
+  const fields = view.fields.filter(Boolean).filter(([, value]) => value)
 
   return (
     <div className="bfh-confirm" data-state={collapsed ? 'collapsed' : status} aria-hidden={collapsed || undefined}>
@@ -164,6 +198,7 @@ export default function ActionConfirmCard({ card, symbol, categoryIcons = {}, ca
             <>
               <header className="bfh-confirm__head">
                 <span className="bfh-confirm__eyebrow">
+                  <IconSparkles size={13} aria-hidden="true" />
                   {view.eyebrow}
                   {view.badge && <span className="bfh-confirm__badge">{view.badge}</span>}
                 </span>
@@ -180,14 +215,29 @@ export default function ActionConfirmCard({ card, symbol, categoryIcons = {}, ca
 
               <div className="bfh-confirm__details">
                 <span className="bfh-confirm__icon" aria-hidden="true">
-                  <Icon size={14} stroke={1.5} />
+                  <Icon size={18} />
                 </span>
                 <span className="bfh-confirm__body">
                   <span className="bfh-confirm__name">{view.title}</span>
-                  {meta && <span className="bfh-confirm__meta">{meta}</span>}
+                  {view.subtitle && <span className="bfh-confirm__meta">{view.subtitle}</span>}
                 </span>
-                {view.figure && <span className="bfh-confirm__amount">{view.figure}</span>}
+                {view.figure && (
+                  <span className="bfh-confirm__amount" data-tone={view.tone ?? undefined}>
+                    {view.figure}
+                  </span>
+                )}
               </div>
+
+              {fields.length > 0 && (
+                <dl className="bfh-confirm__fields">
+                  {fields.map(([label, value]) => (
+                    <div className="bfh-confirm__field" key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
 
               {view.note && !problem && <p className="bfh-confirm__note">{view.note}</p>}
               {problem && <p className="bfh-confirm__note bfh-confirm__note--warn">{problem}</p>}

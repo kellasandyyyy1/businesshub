@@ -6,8 +6,8 @@ import {
   IconScale,
   IconTargetArrow,
   IconUsers,
-} from '@tabler/icons-react'
-import { NavLink, useLocation } from 'react-router-dom'
+} from './icons'
+import { NavLink, matchPath, useLocation } from 'react-router-dom'
 
 import { navAnchor } from '../lib/appMap'
 
@@ -36,9 +36,9 @@ const BUSINESS_MORE = ['/income', '/expenses', '/budgets', '/cashflow', '/report
 const PERSONAL_MORE = ['/personal/income', '/personal/expenses', '/personal/budgets', '/personal/reports', '/settings']
 
 /**
- * A floating pill. Every tab is an icon; the one you are on grows into a dark
- * pill that names it, so the bar stays short and still says where you are.
- * The word is always there for screen readers, only hidden visually.
+ * A floating pill of icons. One soft bubble sits behind the page you are on
+ * and springs across to the next one when you move, so the bar shows where
+ * you went as well as where you are. Labels stay for screen readers only.
  */
 export default function BottomNav({ onOpenMore, moreOpen }) {
   const { isMobile, isTablet } = useDevice()
@@ -52,19 +52,37 @@ export default function BottomNav({ onOpenMore, moreOpen }) {
   if (!isMobile && !isTablet) return null
 
   const moreActive = moreOpen || MORE_PATHS.some((p) => pathname.startsWith(p))
+  const routeIndex = ITEMS.findIndex((item) => matchPath({ path: item.to, end: !!item.end }, pathname))
+  // The drawer, once open, owns the bubble; otherwise the route does.
+  const activeIndex = moreOpen ? ITEMS.length : routeIndex >= 0 ? routeIndex : moreActive ? ITEMS.length : -1
+  const slots = ITEMS.length + 1
 
   return (
-    <nav className="bfh-bottomnav" aria-label="Primary">
-      {ITEMS.map((item) => {
+    <nav
+      className="bfh-bottomnav"
+      aria-label="Primary"
+      style={{ '--slots': slots, '--active': Math.max(activeIndex, 0) }}
+    >
+      <span className="bfh-bottomnav__bubble" data-visible={activeIndex >= 0} aria-hidden="true" />
+
+      {ITEMS.map((item, i) => {
         const Icon = item.icon
         const flagged = item.badge && alerts[item.badge] > 0
+        const active = i === activeIndex
         return (
-          <NavLink key={item.to} to={item.to} end={item.end} className="bfh-bottomnav__item" data-help-id={navAnchor(item.to)}>
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className="bfh-bottomnav__item"
+            data-active={active}
+            data-help-id={navAnchor(item.to)}
+          >
             <span className="bfh-bottomnav__icon">
-              <Icon size={20} stroke={1.6} aria-hidden="true" />
+              <Icon size={22} stroke={1.6} filled={active} aria-hidden="true" />
               {flagged && <span className="bfh-bottomnav__dot" aria-hidden="true" />}
             </span>
-            <span className="bfh-bottomnav__label">{item.label}</span>
+            <span className="sr-only">{item.label}</span>
             {flagged && <span className="sr-only">, {alerts[item.badge]} overdue</span>}
           </NavLink>
         )
@@ -73,15 +91,16 @@ export default function BottomNav({ onOpenMore, moreOpen }) {
       <button
         type="button"
         className="bfh-bottomnav__item"
+        data-active={activeIndex === ITEMS.length}
         aria-current={moreActive ? 'true' : undefined}
         aria-expanded={moreOpen}
         onClick={onOpenMore}
         data-help-id="nav-more"
       >
         <span className="bfh-bottomnav__icon">
-          <IconMenu2 size={20} stroke={1.6} aria-hidden="true" />
+          <IconMenu2 size={22} stroke={1.6} aria-hidden="true" />
         </span>
-        <span className="bfh-bottomnav__label">More</span>
+        <span className="sr-only">More</span>
       </button>
     </nav>
   )

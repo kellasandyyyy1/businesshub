@@ -46,8 +46,8 @@ export function formatAxis(value, symbol = '₱') {
 }
 
 /**
- * Rough advance of one axis character, as a fraction of the font size. Geist's
- * tabular figures and capitals sit near 0.6em; the extra covers the tracking.
+ * Rough advance of one axis character, as a fraction of the font size. The
+ * system face's tabular figures and capitals sit near 0.6em; the extra covers the tracking.
  */
 const CHAR = 0.64
 

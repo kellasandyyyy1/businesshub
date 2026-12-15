@@ -189,7 +189,6 @@
 
 .bfh-table--income .bfh-status-pill,
 .bfh-table--expense .bfh-status-pill {
-  text-transform: uppercase;
 }
 
 /* An icon may sit beside the label, so the name cell is itself a row. */

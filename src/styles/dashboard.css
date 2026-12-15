@@ -357,7 +357,6 @@
   color: var(--invert-fg);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   line-height: 1.6;
 }
@@ -545,7 +544,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   line-height: 1.6;
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }
@@ -567,7 +565,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--weight-medium);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   line-height: 1.5;
   color: var(--ink3);

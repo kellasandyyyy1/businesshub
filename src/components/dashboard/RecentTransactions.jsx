@@ -1,8 +1,9 @@
-import { IconArrowsExchange } from '@tabler/icons-react'
+import { IconArrowsExchange } from '../icons'
 import { useNavigate } from 'react-router-dom'
 
 import { categoryIcon } from '../../config/categoryIcons'
-import { formatCurrency, formatDate } from '../../lib/format'
+import { formatDate } from '../../lib/format'
+import { amountLabel } from '../../lib/txDisplay'
 
 export default function RecentTransactions({ transactions, categoryIcons, symbol }) {
   const navigate = useNavigate()
@@ -39,8 +40,8 @@ export default function RecentTransactions({ transactions, categoryIcons, symbol
       <ul className="bfh-recent__list">
         {transactions.map((tx) => {
           const Icon = categoryIcon(categoryIcons[tx.category])
-          // Expenses and transfers leave the account; income adds to it.
-          const signed = tx.type === 'income' ? tx.amount : -tx.amount
+          // Signed for money in and out; a transfer between your own accounts moves neither way.
+          const label = amountLabel(tx, symbol)
 
           return (
             <li key={tx.id}>
@@ -60,7 +61,7 @@ export default function RecentTransactions({ transactions, categoryIcons, symbol
                   </span>
                 </span>
 
-                <span className="bfh-tx__amount">{formatCurrency(signed, symbol)}</span>
+                <span className="bfh-tx__amount">{label}</span>
                 <span className="bfh-status">{tx.status}</span>
               </button>
             </li>

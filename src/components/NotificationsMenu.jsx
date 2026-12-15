@@ -1,4 +1,4 @@
-import { IconBellOff, IconChevronRight } from '@tabler/icons-react'
+import { IconBellOff, IconChevronRight } from './icons'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 

@@ -16,12 +16,12 @@
 
   --gray-50: 250 250 250; /* #fafafa  faintest fill */
   --gray-100: 245 245 245; /* #f5f5f5  subtle fill */
-  --gray-200: 233 233 233; /* #e9e9e9  hairlines, borders */
-  --gray-300: 212 212 212; /* #d4d4d4  strong borders, scrollbar */
+  --gray-200: 228 228 230; /* #e4e4e6  hairlines, borders */
+  --gray-300: 206 206 209; /* #ceced1  strong borders, scrollbar */
   /* 400 and 500 carry text, so they are set by contrast, not by the ramp:
      #787878 clears 4.4:1 on white for the micro labels, #5c5c5c clears 6.5:1
      for secondary copy. */
-  --gray-400: 120 120 120; /* #787878  faint text, labels */
+  --gray-400: 107 107 110; /* #6b6b6e  faint text, labels: 4.8:1 even on the grey canvas */
   --gray-500: 92 92 92; /* #5c5c5c  muted text */
   --gray-600: 82 82 82; /* #525252 */
   --gray-700: 64 64 64; /* #404040 */
@@ -48,7 +48,13 @@
   /* Short aliases used throughout the app shell and pages. These reference
      the channel vars above, so the dark re-mapping flows through untouched. */
   --bg: rgb(var(--background)); /* page ground */
-  --card: rgb(var(--gray-50)); /* chrome + card fill */
+  /* Light mode is grey canvas, white cards, the Shopify admin / iOS grouped
+     arrangement: every card lifts off the page instead of melting into it.
+     Dark mode keeps its own ground and card values (see below). */
+  --canvas-c: 243 243 245; /* #f3f3f5 page canvas */
+  --card-c: 255 255 255; /* #ffffff cards and chrome */
+  --canvas: rgb(var(--canvas-c));
+  --card: rgb(var(--card-c)); /* chrome + card fill */
   --b: rgb(var(--gray-200)); /* hairline */
   --b2: rgb(var(--gray-300)); /* strong border, scrollbar thumb */
   --ink: rgb(var(--ink-c)); /* primary text */
@@ -72,20 +78,19 @@
   --warn-b: #f0ddbd;
 
   /* ---- Typography ------------------------------------------------------ */
-  /* Body: Geist Regular, everything that is read rather than glanced
-     at: paragraphs, fields, buttons, list rows. Display (headings and the big
-     money figures) use Geist too, at heavier weights. */
-  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  /* One face for everything, the iOS way. Apple devices get their own system
+     font (SF Pro) through -apple-system; everywhere else gets Inter, the open
+     face drawn closest to it, bundled with the app (see main.jsx). Its
+     optical-size axis gives big figures the tighter display cut on its own.
+     SF Pro cannot be shipped to other platforms: Apple licenses it for its
+     own only. */
+  --font-system: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-sans: var(--font-system);
   /* The label register: every micro-label, tag, timestamp, pill and chart axis
-     in the app reaches for it by this token. The name is historical, it has
-     not been a monospaced face since Geist Mono left.
-
-     Geist Pixel is not loaded yet: it is not on Google Fonts and the `geist`
-     npm package ships only Sans and Mono, so until a woff2 for it is added
-     these labels render as Geist. It leads the stack rather than trailing it
-     so that adding the file is the only step left. */
-  --font-mono: 'Geist Pixel', 'Geist', system-ui, sans-serif;
-  --font-display: 'Geist', system-ui, -apple-system, sans-serif;
+     in the app reaches for it by this token. The name is historical; it is
+     the same face as the body now. */
+  --font-mono: var(--font-system);
+  --font-display: var(--font-system);
   --font-serif: 'Source Serif 4', Georgia, serif;
 
   /* Compact scale, base UI text is 15px, not 16px */
@@ -103,8 +108,8 @@
      than a pixel value, so the whole app can step up a size on touch screens
      from one place (see the media query below). The label rungs are the
      uppercase micro register; nothing in the app goes under 10px. */
-  --fs-label: 10px;
-  --fs-label-lg: 11px;
+  --fs-label: 11.5px;
+  --fs-label-lg: 12.5px;
   --fs-caption: 11px;
   --fs-small: 12px;
   --fs-body-sm: 13px;
@@ -120,7 +125,7 @@
   /* Tracking on the uppercase micro-labels. The wide 1px was compensating for
      a monospaced face's fixed advance; a proportional one needs less, and an
      em keeps it proportional across the 9/10/11px sizes that share it. */
-  --tracking-micro: 0.06em;
+  --tracking-micro: -0.003em;
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -194,8 +199,8 @@
    the ladder steps up one size, and the micro labels land on an 11px floor. */
 @media (max-width: 1023px) {
   :root {
-    --fs-label: 11px;
-    --fs-label-lg: 11.5px;
+    --fs-label: 12px;
+    --fs-label-lg: 13px;
     --fs-caption: 12px;
     --fs-small: 13px;
     --fs-body-sm: 14px;
@@ -236,6 +241,8 @@
     --gray-800: 220 220 224; /* #dcdce0 */
     --gray-900: 232 232 234; /* #e8e8ea */
     --gray-950: 240 240 242; /* #f0f0f2 */
+    --canvas-c: 12 12 15;
+    --card-c: 24 24 27;
 
     /* In dark mode shadows nearly disappear, borders carry the structure. */
     --shadow-card: 0 8px 22px -14px rgb(0 0 0 / 0.6);
@@ -273,6 +280,8 @@
   --gray-800: 220 220 224;
   --gray-900: 232 232 234;
   --gray-950: 240 240 242;
+  --canvas-c: 12 12 15;
+  --card-c: 24 24 27;
 
   --shadow-card: 0 8px 22px -14px rgb(0 0 0 / 0.6);
   --shadow-card-hover: 0 18px 36px -20px rgb(0 0 0 / 0.75);
@@ -313,11 +322,26 @@ body {
   font-weight: 400;
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  /* Inter at text sizes sets a touch wider than SF; this closes the gap.
+     Headings carry their own tighter tracking. */
+  letter-spacing: -0.006em;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition:
     background-color var(--duration-theme) var(--ease-out-soft),
     color var(--duration-theme) var(--ease-out-soft),
     border-color var(--duration-theme) var(--ease-out-soft);
+}
+
+/* Controls take the page's face rather than the browser's own (Arial on
+   Windows), so a field never reads in a different hand from its label. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 ::selection {

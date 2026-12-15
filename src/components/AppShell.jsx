@@ -1,5 +1,5 @@
-import { IconMessageCircle } from '@tabler/icons-react'
-import { useEffect, useState } from 'react'
+import { IconMessageCircle } from './icons'
+import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useAssistantActions } from '../context/AssistantActionsContext'
@@ -18,6 +18,7 @@ import FAB from './FAB'
 import MoreDrawer from './MoreDrawer'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
+import QuickAdd from './transactions/QuickAdd'
 
 export default function AppShell() {
   const { pathname } = useLocation()
@@ -46,6 +47,13 @@ export default function AppShell() {
       : '/transactions?new=1'
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  // The add form opens over the page you are on. On Income or Expenses it
+  // starts on that type; elsewhere it starts blank.
+  const [quickAdd, setQuickAdd] = useState(null)
+  const openQuickAdd = useCallback(() => {
+    const ledger = pathname.match(/(income|expenses)$/)
+    setQuickAdd(ledger ? { type: ledger[1] === 'income' ? 'income' : 'expense' } : {})
+  }, [pathname])
 
   // Watches the conditions worth alerting on and asks the push backend to
   // deliver any that have crossed their threshold.
@@ -102,7 +110,7 @@ export default function AppShell() {
 
       if (meta && e.key.toLowerCase() === 'n') {
         e.preventDefault()
-        navigate(addTransactionPath)
+        openQuickAdd()
         return
       }
 
@@ -117,7 +125,7 @@ export default function AppShell() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [navigate, toggleAssistant])
+  }, [navigate, toggleAssistant, openQuickAdd])
 
   useEffect(() => {
     if (!drawerOpen) return undefined
@@ -140,7 +148,7 @@ export default function AppShell() {
           // The form lives on the transactions page; ?new=1 opens it there.
           onAddTransaction={() => {
             setDrawerOpen(false)
-            navigate(addTransactionPath)
+            openQuickAdd()
           }}
         />
 
@@ -179,8 +187,10 @@ export default function AppShell() {
 
         <BottomNav onOpenMore={() => setMoreOpen(true)} moreOpen={moreOpen} />
         {/* Export has its own pinned Download bar where the + would sit, and
-            adding a transaction is not what that page is for. */}
-        {pathname !== '/export' && <FAB onClick={() => navigate(addTransactionPath)} />}
+            adding a transaction is not what that page is for. Wallet's open
+            card puts its own actions where the + would cover them. */}
+        {pathname !== '/export' && pathname !== '/wallet' && <FAB open={!!quickAdd} onClick={openQuickAdd} />}
+        {quickAdd && <QuickAdd preset={quickAdd} onClose={() => setQuickAdd(null)} />}
 
         {moreOpen && <MoreDrawer onClose={() => setMoreOpen(false)} />}
         {assistantOpen && <AIAssistant onClose={closeAssistant} />}

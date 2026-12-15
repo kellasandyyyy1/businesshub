@@ -1,4 +1,4 @@
-import { IconPlus, IconTargetArrow } from '@tabler/icons-react'
+import { IconPlus, IconTargetArrow } from '../../components/icons'
 import { useMemo, useState } from 'react'
 
 import EmptyState from '../../components/EmptyState'

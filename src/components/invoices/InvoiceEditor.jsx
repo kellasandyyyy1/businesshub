@@ -1,4 +1,4 @@
-import { IconArrowLeft, IconPlus, IconSend, IconTrash, IconX } from '@tabler/icons-react'
+import { IconArrowLeft, IconPlus, IconSend, IconTrash, IconX } from '../icons'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 

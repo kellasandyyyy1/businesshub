@@ -5,7 +5,7 @@ import {
   IconCircleCheck,
   IconInfoCircle,
   IconUser,
-} from '@tabler/icons-react'
+} from '../components/icons'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 

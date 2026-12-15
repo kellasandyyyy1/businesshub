@@ -113,7 +113,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   line-height: 1.4;
   color: var(--ink3);
@@ -162,7 +161,6 @@
   font-size: var(--fs-label);
   font-weight: var(--weight-medium);
   line-height: 1.7;
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink2);
   white-space: nowrap;
@@ -393,7 +391,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--weight-regular);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
   text-align: left;

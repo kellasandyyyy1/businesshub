@@ -1,4 +1,4 @@
-import { IconBuilding, IconUser } from '@tabler/icons-react'
+import { IconBuilding, IconUser } from './icons'
 import { useNavigate } from 'react-router-dom'
 
 import { PROFILE_HOME } from '../config/nav'

@@ -1,4 +1,4 @@
-import { IconArrowRight, IconChevronRight, IconMapPin } from '@tabler/icons-react'
+import { IconArrowRight, IconChevronRight, IconMapPin } from '../icons'
 import { Fragment } from 'react'
 
 import { availability } from '../../lib/showMe'

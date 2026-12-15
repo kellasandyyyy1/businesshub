@@ -1,4 +1,4 @@
-import { IconArrowLeft, IconChevronRight } from '@tabler/icons-react'
+import { IconArrowLeft, IconChevronRight } from '../components/icons'
 import { useSearchParams } from 'react-router-dom'
 
 import AboutSection from '../components/settings/AboutSection'

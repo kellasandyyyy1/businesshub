@@ -1,4 +1,4 @@
-import { IconFileInvoice, IconPencil } from '@tabler/icons-react'
+import { IconFileInvoice, IconPencil } from '../icons'
 
 import EmptyState from '../EmptyState'
 import { useDevice } from '../../context/BreakpointContext'

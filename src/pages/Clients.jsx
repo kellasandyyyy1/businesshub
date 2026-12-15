@@ -1,4 +1,4 @@
-import { IconPlus, IconUsers } from '@tabler/icons-react'
+import { IconPlus, IconUsers } from '../components/icons'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 

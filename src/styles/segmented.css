@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Segmented control, one look for every "pick one of a few" row.
+
+   iOS / Shopify Polaris register: a quiet grey track with no border, the
+   chosen option lifted onto it as a white thumb with a soft shadow. No inverted
+   black pills: the choice reads by elevation, not by shouting.
+
+   Covers four markups that grew up separately:
+     .bfh-segment  > .bfh-segment__option[aria-checked]  (ledger, budgets, cash flow)
+     .bfh-periods / .bfh-periodpills > .bfh-period[aria-pressed]  (reporting period)
+     .bfh-tabs     > .bfh-tab[aria-selected]  (breakdown, categories)
+     .bfh-toggle   > .bfh-toggle__option[aria-pressed]  (category type)
+   Loaded last so it settles the older per-file rules.
+   ========================================================================== */
+
+:root {
+  --seg-track: rgb(var(--ink-c) / 0.06);
+  --seg-thumb: #fff;
+  --seg-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.06),
+    0 0 0 0.5px rgb(0 0 0 / 0.04);
+  --seg-radius: 9px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --seg-track: rgb(255 255 255 / 0.07);
+    --seg-thumb: rgb(255 255 255 / 0.16);
+    --seg-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 0.5px 0 rgb(255 255 255 / 0.08);
+  }
+}
+:root.dark {
+  --seg-track: rgb(255 255 255 / 0.07);
+  --seg-thumb: rgb(255 255 255 / 0.16);
+  --seg-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 0.5px 0 rgb(255 255 255 / 0.08);
+}
+
+/* ---- Track ---------------------------------------------------------------- */
+
+.bfh-segment,
+.bfh-periods,
+.bfh-periodpills,
+.bfh-chiprow,
+.bfh-tabs,
+.bfh-toggle {
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--seg-radius);
+  background: var(--seg-track);
+}
+.bfh-periods,
+.bfh-chiprow,
+.bfh-tabs {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: stretch;
+}
+/* The phone period row keeps its own show/hide rule, only its shape changes. */
+.bfh-periodpills {
+  align-self: flex-start;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+/* ---- Options -------------------------------------------------------------- */
+
+.bfh-segment__option,
+.bfh-period,
+.bfh-choicechip,
+.bfh-tab,
+.bfh-toggle__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--seg-radius) - 2px);
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink2);
+  cursor: pointer;
+  transition:
+    color var(--duration-micro) var(--ease-out-soft),
+    background-color 180ms var(--ease-out-soft),
+    box-shadow 180ms var(--ease-out-soft),
+    transform 120ms var(--ease-out-soft);
+  -webkit-tap-highlight-color: transparent;
+}
+.bfh-segment__option:hover,
+.bfh-period:hover,
+.bfh-choicechip:hover,
+.bfh-tab:hover,
+.bfh-toggle__option:hover {
+  color: var(--ink);
+}
+/* A press settles the option slightly, like a key under a thumb. */
+.bfh-segment__option:active,
+.bfh-period:active,
+.bfh-choicechip:active,
+.bfh-tab:active,
+.bfh-toggle__option:active {
+  transform: scale(0.97);
+}
+
+/* ---- The chosen one ------------------------------------------------------- */
+
+.bfh-segment__option[aria-checked='true'],
+.bfh-segment__option[aria-selected='true'],
+.bfh-period[aria-pressed='true'],
+.bfh-choicechip[aria-checked='true'],
+.bfh-tab[aria-selected='true'],
+.bfh-toggle__option[aria-pressed='true'] {
+  background: var(--seg-thumb);
+  border-color: transparent;
+  color: var(--ink);
+  font-weight: var(--weight-semibold, 600);
+  box-shadow: var(--seg-thumb-shadow);
+}
+
+.bfh-segment__option:focus-visible,
+.bfh-period:focus-visible,
+.bfh-choicechip:focus-visible,
+.bfh-tab:focus-visible,
+.bfh-toggle__option:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* ---- Touch -------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .bfh-segment__option,
+  .bfh-period,
+  .bfh-tab,
+  .bfh-toggle__option {
+    min-height: 36px;
+    min-width: 44px;
+    padding: 0 14px;
+    font-size: var(--fs-body-sm);
+  }
+  /* Full-width on a phone, options sharing the track evenly, as iOS does. */
+  .bfh-periodpills {
+    align-self: stretch;
+  }
+  .bfh-periodpills .bfh-period {
+    flex: 1 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfh-segment__option:active,
+  .bfh-period:active,
+  .bfh-tab:active,
+  .bfh-toggle__option:active {
+    transform: none;
+  }
+}
+
+/* Chip rows scroll sideways when they outgrow the screen; the counts inside a
+   chip sit back a step so the label leads. */
+.bfh-chiprow {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bfh-chiprow::-webkit-scrollbar {
+  display: none;
+}
+.bfh-choicechip {
+  flex: none;
+  gap: 6px;
+  border-color: transparent;
+}
+.bfh-choicechip__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+.bfh-choicechip[aria-checked='true'] .bfh-choicechip__count {
+  color: var(--ink2);
+}

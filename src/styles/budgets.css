@@ -156,7 +156,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
   cursor: pointer;
@@ -605,8 +604,6 @@
 /* Nothing repeats yet: a one-line hint, not a whole empty card. */
 .bfh-subs[data-empty] {
   padding: 12px 14px;
-  border-style: dashed;
-  background: transparent;
   box-shadow: none;
 }
 .bfh-subs[data-empty] .bfh-subs__head {

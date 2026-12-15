@@ -1,4 +1,4 @@
-import { IconChevronRight, IconPlus } from '@tabler/icons-react'
+import { IconChevronRight, IconPlus } from '../icons'
 import { useState } from 'react'
 
 import { formatCurrency } from '../../lib/format'

@@ -1,4 +1,4 @@
-import { IconDownload, IconFileTypeCsv, IconFileTypeXls } from '@tabler/icons-react'
+import { IconDownload, IconFileTypeCsv, IconFileTypeXls } from '../icons'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 

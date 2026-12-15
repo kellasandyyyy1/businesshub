@@ -1,4 +1,4 @@
-import { IconArrowLeft } from '@tabler/icons-react'
+import { IconArrowLeft } from '../components/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import ClientDetail from '../components/clients/ClientDetail'

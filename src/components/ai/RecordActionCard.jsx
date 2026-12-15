@@ -1,4 +1,4 @@
-import { IconCheck, IconChevronRight, IconPencil, IconTrash, IconX } from '@tabler/icons-react'
+import { IconCheck, IconChevronRight, IconPencil, IconTrash, IconX } from '../icons'
 import { useEffect, useState } from 'react'
 
 import { formatCurrency, formatDate } from '../../lib/format'

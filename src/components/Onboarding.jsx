@@ -1,14 +1,15 @@
 import {
   IconBuilding,
   IconCheck,
-  IconChevronDown,
+  IconChevronLeft,
   IconKeyboard,
   IconLayoutColumns,
   IconMessageCircle,
   IconPlus,
   IconSparkles,
   IconUser,
-} from '@tabler/icons-react'
+  IconWallet,
+} from './icons'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -87,22 +88,29 @@ const shortcutLabel = () =>
     ? 'Cmd+K'
     : 'Ctrl+K'
 
+/** The glyph that heads each step, so every screen opens on a picture of its question. */
+const STEP_GLYPH = {
+  Setup: IconUser,
+  Cash: IconWallet,
+  Assistant: IconSparkles,
+}
+
 /**
- * How far along, as a row of marks rather than a numbered list.
- *
- * The current step is the only one that carries a shape: it stretches into a
- * bar while the rest stay dots, so where you are reads at a glance without
- * anyone having to count.
+ * How far along, as a row of capsules that fill as you go, the way iOS setup
+ * shows it. Done and current are solid; the rest wait as a faint track.
  */
-function Dots({ count, step }) {
+function Progress({ count, step }) {
   return (
-    <div className="bfh-onb__dots" aria-hidden="true">
+    <div
+      className="bfh-onb__progress"
+      role="progressbar"
+      aria-valuemin={1}
+      aria-valuemax={count}
+      aria-valuenow={step + 1}
+      aria-label={`Step ${step + 1} of ${count}`}
+    >
       {Array.from({ length: count }, (_, i) => (
-        <span
-          key={i}
-          className="bfh-onb__dot"
-          data-state={i === step ? 'current' : i < step ? 'done' : 'todo'}
-        />
+        <span key={i} className="bfh-onb__seg" data-on={i <= step ? 'true' : 'false'} />
       ))}
     </div>
   )
@@ -143,6 +151,21 @@ export default function Onboarding({ onDone }) {
   const needsUser = mode !== 'business'
   const readyStep = steps.length - 1
   const assistantStep = mode === 'both' ? 3 : -1
+
+  /**
+   * Arrow keys move the choice within a radio group, and focus follows it, so
+   * a radio group is one Tab stop the way the platform expects.
+   */
+  const arrowSelect = (list, current, set) => (e) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    const i = list.indexOf(current)
+    const next = list[(i + step + list.length) % list.length]
+    set(next)
+    const group = e.currentTarget.closest('[role="radiogroup"]')
+    requestAnimationFrame(() => group?.querySelector('[aria-checked="true"]')?.focus())
+  }
 
   const goTo = (next, isBack = false) => {
     setBack(isBack)
@@ -203,13 +226,13 @@ export default function Onboarding({ onDone }) {
   const heading = {
     0: 'What will you use Dual for?',
     1: {
-      business: 'Set up your business.',
-      personal: 'Set up your personal finances.',
-      both: "Let's set up both.",
+      business: 'Set up your business',
+      personal: 'Set up your finances',
+      both: "Let's set up both",
     }[mode],
-    2: mode === 'personal' ? "What's your current savings?" : "What's your current cash balance?",
-    3: assistantStep === 3 ? 'Ask Dual anything.' : "You're all set.",
-    4: "You're all set.",
+    2: mode === 'personal' ? 'How much do you have saved?' : 'How much cash do you have?',
+    3: assistantStep === 3 ? 'Ask Dual anything' : "You're all set",
+    4: "You're all set",
   }[step]
 
   const sub = {
@@ -221,8 +244,8 @@ export default function Onboarding({ onDone }) {
     }[mode],
     2:
       mode === 'personal'
-        ? 'Enter roughly how much you have saved right now.'
-        : 'Used as the starting point for cash flow. You can set it later instead.',
+        ? 'Roughly what you have saved right now.'
+        : 'Dual starts your cash flow from this number.',
     3:
       assistantStep === 3
         ? 'Ask anything, in English or Filipino.'
@@ -230,74 +253,79 @@ export default function Onboarding({ onDone }) {
     4: 'Start with business, personal, or try the assistant.',
   }[step]
 
-  const currencyField = (
-    <label className="bfh-onb__field" htmlFor="onboard-currency">
-      <span className="bfh-onb__label">Currency</span>
-      <span className="bfh-onb__selectwrap">
-        <select
-          id="onboard-currency"
-          className="bfh-onb__input"
-          value={currency}
-          onChange={(e) => setCurrency(e.target.value)}
-        >
-          {CURRENCIES.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.code} · {c.symbol}
-            </option>
-          ))}
-        </select>
-        <IconChevronDown size={14} stroke={1.5} aria-hidden="true" />
-      </span>
-    </label>
-  )
+  /* Money is typed, not spun: a text field with a decimal keypad, no arrows. */
+  const amountProps = (value, set) => ({
+    type: 'text',
+    inputMode: 'decimal',
+    autoComplete: 'off',
+    value,
+    onChange: (e) => set(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')),
+  })
 
-  /** The row under every step: one way on, one way back. */
-  const footer = (onBack, label = 'Continue →') => (
+  const canGoBack = step > 0 && step < readyStep
+
+  /** The one way on. Sticky to the bottom on a phone, under the thumb. */
+  const footer = (label = 'Continue', extra = null) => (
     <div className="bfh-onb__foot">
       <button type="submit" className="bfh-onb__cta">
         {label}
       </button>
-      {onBack && (
-        <button type="button" className="bfh-onb__back" onClick={onBack}>
-          ← Back
-        </button>
-      )}
+      {extra}
     </div>
+  )
+
+  const hero = (Icon) => (
+    <span className="bfh-onb__glyph" aria-hidden="true">
+      <Icon size={26} stroke={1.5} />
+    </span>
   )
 
   return (
     <div className="bfh-onb" role="dialog" aria-modal="true" aria-label="Set up Dual">
       <div className="bfh-onb__card" ref={trapRef}>
-        <header className="bfh-onb__head">
-          <div className="bfh-onb__brand">
-            {/* The mark is already a dark badge with light artwork, so it is the
-                badge. Putting it inside a second ink square would sit one on
-                the other. It animates only here, on the first step. */}
-            {step === 0 ? (
-              <AnimatedLogo size={36} />
+        {/* iOS navigation bar: back on the left, progress in the middle, the
+            count on the right. Back lives here, not under the button, so the
+            footer carries exactly one action. */}
+        <nav className="bfh-onb__bar" aria-label="Setup progress">
+          <span className="bfh-onb__barside">
+            {canGoBack ? (
+              <button
+                type="button"
+                className="bfh-onb__navback"
+                onClick={() => goTo(step - 1, true)}
+              >
+                <IconChevronLeft size={18} stroke={2} aria-hidden="true" />
+                <span>Back</span>
+              </button>
             ) : (
-              <img src="/favicon.svg" alt="" width="36" height="36" />
+              <img className="bfh-onb__mark" src="/favicon.svg" alt="Dual" width="28" height="28" />
             )}
-            <span className="bfh-onb__brandtext">
-              <span className="bfh-onb__brandname">Dual</span>
-              <span className="bfh-onb__brandtag">Dual Finance</span>
-            </span>
-          </div>
-
-          <Dots count={steps.length} step={step} />
-
-          <span className="bfh-onb__step">
-            Step {step + 1} of {steps.length}: {steps[step]}
           </span>
-          <h1 className="bfh-onb__title">{heading}</h1>
-          <p className="bfh-onb__sub">{sub}</p>
-        </header>
+          <Progress count={steps.length} step={step} />
+          <span className="bfh-onb__barside bfh-onb__count">
+            {step + 1} of {steps.length}
+          </span>
+        </nav>
 
         <div className="bfh-onb__body" key={step} data-back={back ? 'true' : 'false'}>
+          {step !== readyStep && (
+            <header className="bfh-onb__head">
+              {step === 0 ? (
+                <span className="bfh-onb__logo">
+                  <AnimatedLogo size={64} />
+                </span>
+              ) : (
+                hero(STEP_GLYPH[steps[step]] ?? IconSparkles)
+              )}
+              <h1 className="bfh-onb__title">{heading}</h1>
+              <p className="bfh-onb__sub">{sub}</p>
+            </header>
+          )}
+
           {/* ---- 01 Mode ---- */}
           {step === 0 && (
             <form className="bfh-onb__panel" onSubmit={saveMode}>
-              <div className="bfh-onb__options" role="radiogroup" aria-label="What Dual is for">
+              <div className="bfh-onb__group" role="radiogroup" aria-label="What Dual is for">
                 {MODE_OPTIONS.map((option) => {
                   const { Icon } = option
                   const selected = mode === option.id
@@ -309,28 +337,34 @@ export default function Onboarding({ onDone }) {
                       aria-checked={selected}
                       className="bfh-onb__option"
                       data-selected={selected ? 'true' : 'false'}
+                      tabIndex={selected ? 0 : -1}
                       onClick={() => setMode(option.id)}
+                      onKeyDown={arrowSelect(MODE_OPTIONS.map((o) => o.id), mode, setMode)}
                     >
-                      <span className="bfh-onb__radio" aria-hidden="true" />
-                      <Icon size={14} stroke={1.5} aria-hidden="true" className="bfh-onb__optionicon" />
+                      <span className="bfh-onb__tile" aria-hidden="true">
+                        <Icon size={18} stroke={1.5} />
+                      </span>
                       <span className="bfh-onb__optionbody">
-                        <span className="bfh-onb__optionname">{option.title}</span>
+                        <span className="bfh-onb__optionname">
+                          {option.title}
+                          {option.recommended && <span className="bfh-onb__badge">Recommended</span>}
+                        </span>
                         <span className="bfh-onb__optiondesc">{option.body}</span>
-                        {option.recommended && (
-                          <span className="bfh-onb__badge">Recommended</span>
-                        )}
+                      </span>
+                      <span className="bfh-onb__check" aria-hidden="true">
+                        <IconCheck size={14} stroke={2.5} />
                       </span>
                     </button>
                   )
                 })}
               </div>
-              {footer(null)}
+              {footer()}
             </form>
           )}
 
           {/* ---- 02 Setup ---- */}
           {step === 1 && (
-            <form className="bfh-onb__panel" onSubmit={saveSetup}>
+            <form className="bfh-onb__panel" onSubmit={saveSetup} noValidate>
               {needsUser && (
                 <label className="bfh-onb__field" htmlFor="onboard-username">
                   <span className="bfh-onb__label">Your name</span>
@@ -339,7 +373,9 @@ export default function Onboarding({ onDone }) {
                     className="bfh-onb__input"
                     value={userName}
                     onChange={(e) => setUserName(e.target.value)}
-                    placeholder="Your first name"
+                    placeholder="First name"
+                    autoComplete="given-name"
+                    aria-invalid={error && !userName.trim() ? 'true' : undefined}
                     // eslint-disable-next-line jsx-a11y/no-autofocus
                     autoFocus
                   />
@@ -356,79 +392,101 @@ export default function Onboarding({ onDone }) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your business or freelance name"
+                    autoComplete="organization"
+                    aria-invalid={error && !name.trim() ? 'true' : undefined}
                     // eslint-disable-next-line jsx-a11y/no-autofocus
                     autoFocus={!needsUser}
                   />
                 </label>
               )}
 
-              {currencyField}
-              {error && <span className="bfh-onb__error">{error}</span>}
-              {footer(() => goTo(0, true))}
+              <div className="bfh-onb__field">
+                <span className="bfh-onb__label" id="onboard-currency">
+                  Currency
+                </span>
+                <div className="bfh-onb__currency" role="radiogroup" aria-labelledby="onboard-currency">
+                  {CURRENCIES.map((c) => (
+                    <button
+                      key={c.code}
+                      type="button"
+                      role="radio"
+                      aria-checked={currency === c.code}
+                      className="bfh-onb__currencyopt"
+                      tabIndex={currency === c.code ? 0 : -1}
+                      onClick={() => setCurrency(c.code)}
+                      onKeyDown={arrowSelect(CURRENCIES.map((x) => x.code), currency, setCurrency)}
+                    >
+                      <span className="bfh-onb__currencysym">{c.symbol}</span>
+                      <span>{c.code}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {error && (
+                <p className="bfh-onb__error" role="alert">
+                  {error}
+                </p>
+              )}
+              {footer()}
             </form>
           )}
 
           {/* ---- 03 Cash ---- */}
           {step === 2 && (
             <form className="bfh-onb__panel" onSubmit={saveBalance}>
-              {needsBusiness && (
-                <label className="bfh-onb__field" htmlFor="onboard-balance">
-                  <span className="bfh-onb__label">
-                    {mode === 'both' ? 'Business cash' : 'Opening cash balance'}
-                  </span>
-                  <span className="bfh-onb__prefixwrap">
-                    <span className="bfh-onb__prefix" aria-hidden="true">
-                      {chosen.symbol}
+              {/* Grouped rows with the figure on the right, the way iOS lays out a
+                  value you set rather than a sentence you write. */}
+              <div className="bfh-onb__group">
+                {needsBusiness && (
+                  <label className="bfh-onb__amountrow" htmlFor="onboard-balance">
+                    <span className="bfh-onb__amountlabel">
+                      {mode === 'both' ? 'Business cash' : 'Opening cash'}
                     </span>
-                    <input
-                      id="onboard-balance"
-                      className="bfh-onb__input bfh-onb__input--prefixed"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={balance}
-                      onChange={(e) => setBalance(e.target.value)}
-                      placeholder="0.00"
-                      // eslint-disable-next-line jsx-a11y/no-autofocus
-                      autoFocus
-                    />
-                  </span>
-                </label>
-              )}
-
-              {needsUser && (
-                <label className="bfh-onb__field" htmlFor="onboard-personal-balance">
-                  <span className="bfh-onb__label">
-                    {mode === 'both' ? 'Personal savings' : 'Current savings'}
-                  </span>
-                  <span className="bfh-onb__prefixwrap">
-                    <span className="bfh-onb__prefix" aria-hidden="true">
-                      {chosen.symbol}
+                    <span className="bfh-onb__amount">
+                      <span className="bfh-onb__amountsym" aria-hidden="true">
+                        {chosen.symbol}
+                      </span>
+                      <input
+                        id="onboard-balance"
+                        className="bfh-onb__amountinput"
+                        placeholder="0"
+                        {...amountProps(balance, setBalance)}
+                        // eslint-disable-next-line jsx-a11y/no-autofocus
+                        autoFocus
+                      />
                     </span>
-                    <input
-                      id="onboard-personal-balance"
-                      className="bfh-onb__input bfh-onb__input--prefixed"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={personalBalance}
-                      onChange={(e) => setPersonalBalance(e.target.value)}
-                      placeholder="0"
-                      // eslint-disable-next-line jsx-a11y/no-autofocus
-                      autoFocus={!needsBusiness}
-                    />
-                  </span>
-                </label>
+                  </label>
+                )}
+                {needsUser && (
+                  <label className="bfh-onb__amountrow" htmlFor="onboard-personal-balance">
+                    <span className="bfh-onb__amountlabel">
+                      {mode === 'both' ? 'Personal savings' : 'Current savings'}
+                    </span>
+                    <span className="bfh-onb__amount">
+                      <span className="bfh-onb__amountsym" aria-hidden="true">
+                        {chosen.symbol}
+                      </span>
+                      <input
+                        id="onboard-personal-balance"
+                        className="bfh-onb__amountinput"
+                        placeholder="0"
+                        {...amountProps(personalBalance, setPersonalBalance)}
+                        // eslint-disable-next-line jsx-a11y/no-autofocus
+                        autoFocus={!needsBusiness}
+                      />
+                    </span>
+                  </label>
+                )}
+              </div>
+              <p className="bfh-onb__groupnote">A rough figure is fine. You can change it anytime in Settings.</p>
+
+              {footer(
+                'Continue',
+                <button type="button" className="bfh-onb__skip" onClick={() => goTo(3)}>
+                  Skip for now
+                </button>,
               )}
-
-              {/* Skipping is a line of text rather than a third button: it is
-                  the quiet option, and giving it equal weight would suggest the
-                  number matters less than it does. */}
-              <button type="button" className="bfh-onb__skip" onClick={() => goTo(3)}>
-                Skip for now. You can set this in Settings later.
-              </button>
-
-              {footer(() => goTo(1, true))}
             </form>
           )}
 
@@ -441,17 +499,17 @@ export default function Onboarding({ onDone }) {
                 goTo(4)
               }}
             >
-              <ul className="bfh-onb__features">
+              <ul className="bfh-onb__group bfh-onb__features">
                 {ASSISTANT_FEATURES.map((feature) => {
                   const Icon = feature.icon
                   return (
                     <li key={feature.label} className="bfh-onb__feature">
-                      <span className="bfh-onb__featureicon" aria-hidden="true">
-                        <Icon size={14} stroke={1.5} />
+                      <span className="bfh-onb__tile" aria-hidden="true">
+                        <Icon size={18} stroke={1.5} />
                       </span>
-                      <span className="bfh-onb__featurebody">
-                        <span className="bfh-onb__featurename">{feature.label}</span>
-                        <span className="bfh-onb__featuredesc">{feature.sub}</span>
+                      <span className="bfh-onb__optionbody">
+                        <span className="bfh-onb__optionname">{feature.label}</span>
+                        <span className="bfh-onb__optiondesc">{feature.sub}</span>
                       </span>
                     </li>
                   )
@@ -459,66 +517,67 @@ export default function Onboarding({ onDone }) {
               </ul>
 
               {!isMobile && (
-                <p className="bfh-onb__shortcut">
-                  <IconKeyboard size={12} stroke={1.5} aria-hidden="true" />
+                <p className="bfh-onb__groupnote bfh-onb__shortcut">
+                  <IconKeyboard size={14} stroke={1.5} aria-hidden="true" />
                   Open it anytime with <kbd className="bfh-onb__kbd">{shortcutLabel()}</kbd>
                 </p>
               )}
 
-              <button type="button" className="bfh-onb__try" onClick={openAssistant}>
-                Try it now
-              </button>
-
-              {footer(() => goTo(2, true))}
+              {footer(
+                'Continue',
+                <button type="button" className="bfh-onb__skip" onClick={openAssistant}>
+                  Try it now
+                </button>,
+              )}
             </form>
           )}
 
           {/* ---- Ready ---- */}
           {step === readyStep && step >= 3 && (
             <div className="bfh-onb__panel bfh-onb__panel--done">
-              <span className="bfh-onb__tick" aria-hidden="true">
-                <IconCheck size={24} stroke={2} />
-              </span>
+              <div className="bfh-onb__head">
+                <span className="bfh-onb__tick" aria-hidden="true">
+                  <svg viewBox="0 0 52 52" width="64" height="64">
+                    <circle className="bfh-onb__tickring" cx="26" cy="26" r="24" />
+                    <path className="bfh-onb__tickmark" d="M15 27 l7 7 l15 -16" />
+                  </svg>
+                </span>
+                <h1 className="bfh-onb__title">You&apos;re all set</h1>
+                <p className="bfh-onb__sub">
+                  {mode === 'business' && 'Your business dashboard is ready.'}
+                  {mode === 'personal' && 'Your personal dashboard is ready.'}
+                  {mode === 'both' && 'Business and personal, both ready.'}
+                </p>
+              </div>
 
-              <p className="bfh-onb__donehead">All set.</p>
-              <p className="bfh-onb__donesub">
-                {mode === 'business' && 'Your business dashboard is ready.'}
-                {mode === 'personal' && 'Your personal finance dashboard is ready.'}
-                {mode === 'both' && 'Business and personal, both ready.'}
-              </p>
-
-              <dl className="bfh-onb__summary">
+              <dl className="bfh-onb__group bfh-onb__summary">
                 {needsUser && (
                   <div>
-                    <dt className="bfh-onb__label">You</dt>
+                    <dt>You</dt>
                     <dd>{userName.trim() || 'Not set'}</dd>
                   </div>
                 )}
                 {needsBusiness && (
                   <div>
-                    <dt className="bfh-onb__label">Business</dt>
+                    <dt>Business</dt>
                     <dd>{name.trim() || 'Not set'}</dd>
                   </div>
                 )}
                 <div>
-                  <dt className="bfh-onb__label">Currency</dt>
+                  <dt>Currency</dt>
                   <dd>
                     {chosen.code} · {chosen.symbol}
                   </dd>
                 </div>
                 {needsBusiness && (
                   <div>
-                    <dt className="bfh-onb__label">Business cash</dt>
-                    <dd>
-                      {balance === ''
-                        ? 'Not set'
-                        : formatAmount(Number(balance) || 0, chosen.symbol)}
-                    </dd>
+                    <dt>Business cash</dt>
+                    <dd>{balance === '' ? 'Not set' : formatAmount(Number(balance) || 0, chosen.symbol)}</dd>
                   </div>
                 )}
                 {needsUser && (
                   <div>
-                    <dt className="bfh-onb__label">Savings</dt>
+                    <dt>Savings</dt>
                     <dd>
                       {personalBalance === ''
                         ? 'Not set'
@@ -537,15 +596,15 @@ export default function Onboarding({ onDone }) {
                       onClick={() => finish('business')}
                       disabled={saving}
                     >
-                      Open Business →
+                      Open Business
                     </button>
                     <button
                       type="button"
-                      className="bfh-onb__cta bfh-onb__cta--ghost"
+                      className="bfh-onb__cta bfh-onb__cta--secondary"
                       onClick={() => finish('personal')}
                       disabled={saving}
                     >
-                      Open Personal →
+                      Open Personal
                     </button>
                   </>
                 ) : (
@@ -555,7 +614,7 @@ export default function Onboarding({ onDone }) {
                     onClick={() => finish(startProfile)}
                     disabled={saving}
                   >
-                    {mode === 'personal' ? 'Open Personal →' : 'Open Business →'}
+                    {mode === 'personal' ? 'Open Personal' : 'Open Business'}
                   </button>
                 )}
               </div>

@@ -1,4 +1,4 @@
-import { IconPlus } from '@tabler/icons-react'
+import { IconPlus } from '../components/icons'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 

@@ -96,8 +96,7 @@
   color: var(--invert-fg);
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   text-align: center;
 }
 .bfh-offlinebar svg {
@@ -117,7 +116,7 @@
 @media (max-width: 767px) {
   .bfh-offlinebar {
     font-size: var(--fs-label);
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
   }
 }
 
@@ -176,7 +175,6 @@
   margin: 16px 0 0;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   line-height: 1.6;
   color: var(--ink3);
@@ -196,7 +194,6 @@
 .bfh-installrow__done {
   font-family: var(--font-mono);
   font-size: var(--fs-label-lg);
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   color: var(--ink3);
 }

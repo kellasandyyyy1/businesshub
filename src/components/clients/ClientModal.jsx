@@ -1,4 +1,4 @@
-import { IconChevronDown, IconX } from '@tabler/icons-react'
+import { IconChevronDown, IconX } from '../icons'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 

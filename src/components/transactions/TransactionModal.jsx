@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { IconArrowsExchange, IconChevronDown, IconX } from '@tabler/icons-react'
+import { IconArrowsExchange, IconChevronDown, IconX } from '../icons'
 
 import CategorySuggestion, { recordCategorization } from '../ai/CategorySuggestion'
 import useDismiss from '../../hooks/useDismiss'

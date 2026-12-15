@@ -1,4 +1,4 @@
-import { IconArrowsExchange } from '@tabler/icons-react'
+import { IconArrowsExchange } from '../icons'
 import { useNavigate } from 'react-router-dom'
 
 import EmptyState from '../EmptyState'

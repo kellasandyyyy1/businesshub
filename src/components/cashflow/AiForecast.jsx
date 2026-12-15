@@ -1,4 +1,4 @@
-import { IconRefresh, IconSparkles } from '@tabler/icons-react'
+import { IconRefresh, IconSparkles } from '../icons'
 import { useEffect, useRef, useState } from 'react'
 
 import { AiError, AiLoading } from '../ai/AiStatus'

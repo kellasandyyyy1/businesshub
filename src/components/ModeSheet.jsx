@@ -1,4 +1,4 @@
-import { IconBuilding, IconChevronRight, IconUser } from '@tabler/icons-react'
+import { IconBuilding, IconChevronRight, IconUser } from './icons'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'

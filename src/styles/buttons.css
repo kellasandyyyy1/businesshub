@@ -1,0 +1,217 @@
+/* ==========================================================================
+   Buttons, Shopify Polaris / iOS register.
+
+   The older rules (shell.css, sheets.css, transactions.css, settings.css)
+   still own layout: width, padding, display. This file owns the material:
+   fill, edge, depth, corner and press. Loaded after them, before
+   segmented.css, so it settles the surface without touching geometry.
+
+     primary     solid ink with a soft bevel: a lit top edge, a shaded foot
+     outline     the secondary: a white tile lifted by a hairline ring
+     ghost       iOS "tinted": a quiet grey fill, no border
+     text        no chrome until hovered
+     danger      the secondary tile with destructive red text
+     icon        round, tinted, borderless
+   ========================================================================== */
+
+:root {
+  --btn-radius: 10px;
+
+  --btn-primary-bg: rgb(var(--ink-c));
+  --btn-primary-hover: rgb(var(--ink-c) / 0.86);
+  --btn-primary-edge: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.35),
+    0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.6);
+
+  --btn-tile-bg: #fff;
+  --btn-tile-hover: #fafafa;
+  --btn-tile-edge: inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.16),
+    0 1px 2px rgb(0 0 0 / 0.06);
+
+  --btn-tint: rgb(var(--ink-c) / 0.06);
+  --btn-tint-hover: rgb(var(--ink-c) / 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --btn-primary-bg: rgb(245 245 247);
+    --btn-primary-hover: rgb(255 255 255);
+    --btn-primary-edge: inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.5);
+    --btn-tile-bg: rgb(255 255 255 / 0.08);
+    --btn-tile-hover: rgb(255 255 255 / 0.12);
+    --btn-tile-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.1), 0 0 0 0.5px rgb(255 255 255 / 0.12),
+      0 1px 2px rgb(0 0 0 / 0.4);
+    --btn-tint: rgb(255 255 255 / 0.08);
+    --btn-tint-hover: rgb(255 255 255 / 0.13);
+  }
+}
+:root.dark {
+  --btn-primary-bg: rgb(245 245 247);
+  --btn-primary-hover: rgb(255 255 255);
+  --btn-primary-edge: inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.5);
+  --btn-tile-bg: rgb(255 255 255 / 0.08);
+  --btn-tile-hover: rgb(255 255 255 / 0.12);
+  --btn-tile-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.1), 0 0 0 0.5px rgb(255 255 255 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.4);
+  --btn-tint: rgb(255 255 255 / 0.08);
+  --btn-tint-hover: rgb(255 255 255 / 0.13);
+}
+
+/* ---- Shared press and motion -------------------------------------------- */
+
+.bfh-btn-primary,
+.bfh-btn-outline,
+.bfh-btn-ghost,
+.bfh-btn-text,
+.bfh-btn-danger,
+.bfh-btn-danger-solid,
+.bfh-btn-erase,
+.bfh-icon-btn,
+.bfh-iconaction {
+  border-radius: var(--btn-radius);
+  letter-spacing: -0.005em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms var(--ease-out-soft),
+    box-shadow 160ms var(--ease-out-soft),
+    color var(--duration-micro) var(--ease-out-soft),
+    opacity var(--duration-micro) var(--ease-out-soft),
+    transform 120ms var(--ease-out-soft);
+}
+.bfh-btn-primary:active:not(:disabled),
+.bfh-btn-outline:active:not(:disabled),
+.bfh-btn-ghost:active:not(:disabled),
+.bfh-btn-text:active:not(:disabled),
+.bfh-btn-danger:active:not(:disabled),
+.bfh-btn-danger-solid:active:not(:disabled),
+.bfh-btn-erase:active:not(:disabled),
+.bfh-icon-btn:active,
+.bfh-iconaction:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ---- Primary ------------------------------------------------------------- */
+
+.bfh-btn-primary,
+.bfh-btn-danger-solid {
+  border: 0;
+  background: var(--btn-primary-bg);
+  color: var(--invert-fg);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--btn-primary-edge);
+}
+.bfh-btn-primary:hover:not(:disabled),
+.bfh-btn-danger-solid:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
+  opacity: 1;
+}
+.bfh-btn-primary--inline {
+  height: 32px;
+  padding: 0 14px;
+}
+
+/* ---- Secondary tile ---------------------------------------------------- */
+
+.bfh-btn-outline,
+.bfh-btn-danger {
+  border: 0;
+  background: var(--btn-tile-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.005em;
+  box-shadow: var(--btn-tile-edge);
+}
+.bfh-btn-outline:hover:not(:disabled),
+.bfh-btn-danger:hover:not(:disabled) {
+  background: var(--btn-tile-hover);
+}
+.bfh-btn-danger {
+  color: var(--neg);
+}
+
+/* ---- Tinted (was dashed ghost) ---------------------------------------------- */
+
+.bfh-btn-ghost,
+.bfh-btn-ghost--solid {
+  border: 0;
+  background: var(--btn-tint);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+.bfh-btn-ghost:hover:not(:disabled) {
+  background: var(--btn-tint-hover);
+  color: var(--ink);
+}
+/* Placeholder "add" slots keep a dashed outline, that dash is the message. */
+.bfh-btn--dashed {
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--b2);
+}
+.bfh-btn--dashed:hover:not(:disabled) {
+  background: var(--btn-tint);
+}
+
+/* ---- Text -------------------------------------------------------------- */
+
+.bfh-btn-text:hover:not(:disabled) {
+  background: var(--btn-tint);
+  color: var(--ink);
+}
+
+/* ---- Erase (the one red fill) ------------------------------------------------ */
+
+.bfh-btn-erase {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 1px 2px rgb(0 0 0 / 0.15);
+}
+
+/* ---- Icon buttons -------------------------------------------------------- */
+
+.bfh-icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--btn-tint);
+  color: var(--ink);
+}
+.bfh-icon-btn:hover {
+  background: var(--btn-tint-hover);
+  color: var(--ink);
+}
+.bfh-iconaction {
+  border-radius: var(--radius-pill);
+}
+.bfh-iconaction:hover:not(:disabled) {
+  background: var(--btn-tint);
+}
+
+/* ---- Focus ------------------------------------------------------------------ */
+
+.bfh-btn-primary:focus-visible,
+.bfh-btn-outline:focus-visible,
+.bfh-btn-ghost:focus-visible,
+.bfh-btn-text:focus-visible,
+.bfh-btn-danger:focus-visible,
+.bfh-btn-danger-solid:focus-visible,
+.bfh-btn-erase:focus-visible,
+.bfh-icon-btn:focus-visible,
+.bfh-iconaction:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfh-btn-primary:active:not(:disabled),
+  .bfh-btn-outline:active:not(:disabled),
+  .bfh-btn-ghost:active:not(:disabled),
+  .bfh-btn-text:active:not(:disabled),
+  .bfh-btn-danger:active:not(:disabled),
+  .bfh-btn-danger-solid:active:not(:disabled),
+  .bfh-btn-erase:active:not(:disabled),
+  .bfh-icon-btn:active,
+  .bfh-iconaction:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { IconSparkles, IconX } from '@tabler/icons-react'
+import { IconSparkles, IconX } from './icons'
 import { useState } from 'react'
 
 import { useAssistantActions } from '../context/AssistantActionsContext'

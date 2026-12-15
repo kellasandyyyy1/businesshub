@@ -1,4 +1,4 @@
-import { IconPlus, IconTrendingDown } from '@tabler/icons-react'
+import { IconPlus, IconTrendingDown } from '../components/icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 

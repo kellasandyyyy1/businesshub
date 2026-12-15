@@ -1,4 +1,4 @@
-import { IconTableExport } from '@tabler/icons-react'
+import { IconTableExport } from '../icons'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 

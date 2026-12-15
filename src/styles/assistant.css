@@ -1,99 +1,95 @@
 /* ==========================================================================
    Ask Dual, the assistant panel
+
+   On a wide screen it is a tall panel docked to the right edge, floating a
+   few pixels off the window so it reads as a layer, not a column. The page
+   behind stays sharp and usable: this is something to work beside, not a
+   dialog to get through. On a phone it is a bottom sheet over a dimmed page.
+
+   Monochrome like the rest of Dual. Softness comes from depth, generous
+   radii and motion, never from a new colour.
    ========================================================================== */
 
 .bfh-assist {
+  --assist-gap: 8px;
+  --assist-width: 420px;
+  --assist-radius: 20px;
+  --assist-pad: 20px;
+
   position: fixed;
   inset: 0;
   z-index: 110;
-  display: grid;
-  place-items: center;
-}
-
-/* The page behind stays legible but goes soft, so the conversation is plainly
-   the thing in focus. Ink-tinted rather than pure black, and blurred a little
-   harder than a form modal because this surface is meant to be sat with. */
-.bfh-assist__scrim {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  padding: 0;
-  background: rgb(10 10 10 / 0.4);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: bfh-assist-scrim 240ms var(--ease-out-soft);
-}
-
-@keyframes bfh-assist-scrim {
-  from {
-    opacity: 0;
-    backdrop-filter: blur(0);
-    -webkit-backdrop-filter: blur(0);
-  }
-  to {
-    opacity: 1;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-}
-
-/* Show me on a wide screen: the scrim lifts so the page can be seen and used,
-   and the panel narrows and steps to the side away from the highlighted spot. */
-.bfh-assist[data-guide] {
-  padding: 16px;
   pointer-events: none;
-  justify-items: end;
-  align-items: end;
 }
-.bfh-assist[data-guide='left'] {
-  justify-items: start;
-}
-.bfh-assist[data-guide] .bfh-assist__scrim {
-  display: none;
-}
-.bfh-assist[data-guide] .bfh-assist__panel {
-  width: 380px;
-  max-height: min(72vh, 640px);
-  pointer-events: auto;
-}
-/* At this width the side switch drops its words so the title keeps its line. */
-.bfh-assist[data-guide] .bfh-assist__sidelabel {
+
+/* Only the phone sheet dims the page; the docked panel leaves it alone. */
+.bfh-assist__scrim {
   display: none;
 }
 
 .bfh-assist__panel {
-  position: relative;
+  position: absolute;
+  top: var(--assist-gap);
+  right: var(--assist-gap);
+  bottom: var(--assist-gap);
   display: flex;
   flex-direction: column;
-  width: 540px;
-  max-width: calc(100vw - 32px);
-  max-height: 80vh;
-  border: var(--hairline) solid var(--b2);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  box-shadow: var(--shadow-card-hover);
+  width: min(var(--assist-width), calc(100vw - 2 * var(--assist-gap)));
+  border: var(--hairline) solid var(--b);
+  border-radius: var(--assist-radius);
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 28px -12px rgb(0 0 0 / 0.12),
+    0 32px 80px -32px rgb(0 0 0 / 0.28);
   overflow: hidden;
-  /* Rises and settles rather than snapping into place. */
-  animation: bfh-assist-in 260ms var(--ease-out-soft);
+  pointer-events: auto;
+  /* Slides in from the edge it docks to and comes into focus on the way. */
+  animation: bfh-assist-dock 460ms var(--ease-sheet) both;
 }
 
-@keyframes bfh-assist-in {
+@media (min-width: 1280px) {
+  .bfh-assist {
+    --assist-width: 440px;
+    --assist-gap: 12px;
+  }
+}
+
+@keyframes bfh-assist-dock {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateX(28px);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: none;
+  }
+}
+@keyframes bfh-assist-undock {
+  to {
+    opacity: 0;
+    transform: translateX(28px);
   }
 }
 
-/* Nothing should move for anyone who has asked for less motion; the blur and
-   the dimming still do the work of separating the two layers. */
-@media (prefers-reduced-motion: reduce) {
-  .bfh-assist__panel,
-  .bfh-assist__scrim {
-    animation: none;
+.bfh-assist[data-closing] .bfh-assist__panel {
+  animation: bfh-assist-undock 240ms var(--ease-exit) both;
+  pointer-events: none;
+}
+
+/* Show me: when the spot being pointed at is on the right, the panel docks to
+   the left edge instead, so it never covers the thing it is showing. */
+.bfh-assist[data-guide='left'] .bfh-assist__panel {
+  right: auto;
+  left: var(--assist-gap);
+  animation-name: bfh-assist-dock-left;
+}
+@keyframes bfh-assist-dock-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
   }
 }
 
@@ -102,234 +98,514 @@
   display: none;
 }
 
-/* ---- Header -------------------------------------------------------------- */
+/* ---- Header ---------------------------------------------------------------- */
 
+/* Quiet until there is something under it: the hairline fades in only once
+   the conversation has scrolled beneath the header. */
 .bfh-assist__head {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 56px;
+  padding: 0 10px 0 var(--assist-pad);
+  border-bottom: var(--hairline) solid transparent;
+  transition: border-color var(--duration-micro) var(--ease-out-soft);
+}
+.bfh-assist__head[data-scrolled] {
+  border-bottom-color: var(--b);
+}
+
+.bfh-assist__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* The logomark is its own dark badge with a hairline edge, so it needs no
+   frame or fill here and reads on both themes as it does in the sidebar. */
+.bfh-assist__mark {
+  display: block;
   flex: none;
-  height: 48px;
-  padding: 0 16px;
-  border-bottom: var(--hairline) solid var(--b);
+  width: 24px;
+  height: 24px;
 }
 
 .bfh-assist__title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-body-sm);
-  font-weight: var(--weight-medium);
+  font-size: var(--fs-body);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
   color: var(--ink);
-}
-.bfh-assist__title svg {
-  color: var(--ink3);
 }
 
 .bfh-assist__headright {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
 }
 
-/* ---- Suggestions --------------------------------------------------------- */
+.bfh-assist__headbtn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-micro) var(--ease-out-soft),
+    color var(--duration-micro) var(--ease-out-soft),
+    transform 120ms var(--ease-out-soft);
+}
+.bfh-assist__headbtn:hover {
+  background: var(--surface-fill);
+  color: var(--ink);
+}
+.bfh-assist__headbtn:active {
+  transform: scale(0.94);
+}
 
+/* ---- Empty state ------------------------------------------------------------ */
+
+/* Sits on the composer rather than floating at the top of a tall panel: the
+   greeting and the first things to try are right where the eye lands to type. */
 .bfh-assist__suggest {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 16px;
+  justify-content: flex-end;
+  gap: 28px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px var(--assist-pad) 16px;
 }
 
-.bfh-assist__eyebrow {
-  margin-bottom: 4px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
+.bfh-assist__hello,
+.bfh-assist__group {
+  animation: bfh-assist-rise 520ms var(--ease-out-soft) both;
+}
+.bfh-assist__group:nth-child(2) {
+  animation-delay: 60ms;
+}
+.bfh-assist__group:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+@keyframes bfh-assist-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.bfh-assist__hellotitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.bfh-assist__hellobody {
+  margin: 8px 0 0;
+  max-width: 38ch;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--ink2);
+  text-wrap: pretty;
+}
+
+.bfh-assist__grouptitle {
+  margin: 0 0 6px;
+  font-size: var(--fs-small);
   font-weight: var(--weight-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-micro);
   color: var(--ink3);
+}
+
+.bfh-assist__list {
+  display: flex;
+  flex-direction: column;
+  /* Rows bleed into the gutter so their hover fill lines up with the text. */
+  margin: 0 -10px;
+  padding: 0;
+  list-style: none;
 }
 
 .bfh-assist__suggestion {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border: var(--hairline) solid var(--b);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   font-family: var(--font-sans);
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
+  line-height: 1.4;
   text-align: left;
-  color: var(--ink2);
+  color: var(--ink);
   cursor: pointer;
-  transition:
-    background-color 0.12s var(--ease-out-soft),
-    color 0.12s var(--ease-out-soft);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-micro) var(--ease-out-soft);
 }
 .bfh-assist__suggestion:hover {
-  background: var(--b);
-  color: var(--ink);
+  background: var(--surface-fill);
 }
-.bfh-assist__suggestion svg {
+/* The arrow is a promise of what a tap does, so it arrives with the hover. */
+.bfh-assist__go {
   flex: none;
-  color: var(--ink3);
-}
-
-/* ---- Thread -------------------------------------------------------------- */
-
-.bfh-assist__thread {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 16px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--b2) transparent;
-}
-.bfh-assist__thread::-webkit-scrollbar {
-  width: 4px;
-}
-.bfh-assist__thread::-webkit-scrollbar-thumb {
-  background: var(--b2);
-  border-radius: var(--radius-pill);
-}
-
-/* The question is the one inverted element in the thread. */
-.bfh-assist__ask {
-  align-self: flex-end;
-  max-width: 80%;
-  margin: 0;
-  padding: 9px 14px;
-  border-radius: 12px 12px 2px 12px;
-  background: var(--invert-bg);
-  color: var(--invert-fg);
-  font-size: var(--fs-body-sm);
-  line-height: 1.5;
-}
-
-/* The answer is not a bubble, it is the page talking, so it runs full width. */
-.bfh-assist__reply {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  align-self: stretch;
-}
-
-.bfh-assist__who {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--weight-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-micro);
-  color: var(--ink3);
-}
-
-/* ---- Rendered answer ------------------------------------------------------ */
-
-.ai-text {
-  font-size: var(--fs-body-sm);
-  line-height: 1.65;
-  color: var(--ink);
-}
-.ai-text p {
-  margin: 0 0 6px;
-}
-.ai-text p:last-child {
-  margin-bottom: 0;
-}
-.ai-text strong {
-  font-weight: var(--weight-medium);
-  color: var(--ink);
-}
-.ai-text ul,
-.ai-text ol {
-  margin: 4px 0;
-  padding-left: 16px;
-}
-.ai-text li {
-  margin-bottom: 3px;
   color: var(--ink2);
+  opacity: 0;
+  transform: translateX(-4px) rotate(45deg);
+  transition:
+    opacity var(--duration-micro) var(--ease-out-soft),
+    transform var(--duration-transform) var(--ease-out-soft);
+}
+.bfh-assist__suggestion:hover .bfh-assist__go,
+.bfh-assist__suggestion:focus-visible .bfh-assist__go {
+  opacity: 1;
+  transform: rotate(45deg);
+}
+@media (hover: none) {
+  .bfh-assist__go {
+    opacity: 1;
+    transform: rotate(45deg);
+    color: var(--ink3);
+  }
 }
 
-/* ---- Stats --------------------------------------------------------------- */
-
-.bfh-assist__stats {
+.bfh-assist__examples {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 6px;
 }
 
-.bfh-assist__stat {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  padding: 8px 12px;
-  border: var(--hairline) solid var(--b);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-}
-
-.bfh-assist__statvalue {
-  font-family: var(--font-mono);
-  font-size: var(--fs-lead);
-  font-weight: var(--weight-medium);
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.bfh-assist__statlabel {
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--weight-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-micro);
-  color: var(--ink3);
-}
-
-/* ---- Follow-ups ----------------------------------------------------------- */
+/* ---- Chips (record examples, after-action shortcuts) ----------------------- */
 
 .bfh-assist__chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 2px;
 }
 
 .bfh-assist__chip {
-  padding: 5px 10px;
-  border: var(--hairline) solid var(--b2);
+  padding: 6px 12px;
+  border: var(--hairline) solid var(--b);
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--bg);
   font-family: var(--font-sans);
-  font-size: var(--fs-caption);
+  font-size: var(--fs-small);
+  line-height: 1.4;
   color: var(--ink2);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 0.12s var(--ease-out-soft),
-    color 0.12s var(--ease-out-soft),
-    border-color 0.12s var(--ease-out-soft);
+    background-color var(--duration-micro) var(--ease-out-soft),
+    border-color var(--duration-micro) var(--ease-out-soft),
+    color var(--duration-micro) var(--ease-out-soft),
+    transform 120ms var(--ease-out-soft);
 }
 .bfh-assist__chip:hover {
-  background: var(--invert-bg);
-  border-color: var(--invert-bg);
-  color: var(--invert-fg);
+  border-color: var(--b2);
+  background: var(--surface-fill);
+  color: var(--ink);
+}
+.bfh-assist__chip:active {
+  transform: scale(0.97);
 }
 
-/* ---- Thinking ------------------------------------------------------------- */
+/* ---- Thread ------------------------------------------------------------------ */
 
+.bfh-assist__thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px var(--assist-pad) 24px;
+}
+
+/* The question is a soft bubble on the right; the answer is not a bubble at
+   all, it is the page talking, so it runs the full width of the panel. */
+.bfh-assist__ask {
+  align-self: flex-end;
+  max-width: 85%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--surface-fill);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: bfh-assist-send 360ms var(--ease-sheet) both;
+  transform-origin: bottom right;
+}
+@keyframes bfh-assist-send {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+.bfh-assist__reply {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  align-self: stretch;
+}
+
+/* The one authored moment: an answer comes into focus rather than appearing.
+   What it carries (figures, cards, next questions) follows a beat behind. */
+.bfh-assist__reply > * {
+  animation: bfh-assist-focus 560ms var(--ease-out-soft) both;
+}
+.bfh-assist__reply > :nth-child(2) {
+  animation-delay: 90ms;
+}
+.bfh-assist__reply > :nth-child(3) {
+  animation-delay: 170ms;
+}
+.bfh-assist__reply > :nth-child(n + 4) {
+  animation-delay: 240ms;
+}
+@keyframes bfh-assist-focus {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---- Rendered answer --------------------------------------------------------- */
+
+.ai-text {
+  max-width: 62ch;
+  font-size: var(--fs-body);
+  line-height: 1.62;
+  color: var(--ink);
+}
+.ai-text p {
+  margin: 0 0 10px;
+}
+.ai-text p:last-child {
+  margin-bottom: 0;
+}
+.ai-text strong {
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+}
+.ai-text ul,
+.ai-text ol {
+  margin: 6px 0 10px;
+  padding-left: 0;
+}
+.ai-text ol {
+  padding-left: 18px;
+}
+.ai-text ul {
+  list-style: none;
+}
+.ai-text li {
+  position: relative;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.ai-text ul li {
+  padding-left: 16px;
+}
+.ai-text ul li::before {
+  content: '';
+  position: absolute;
+  top: 0.72em;
+  left: 2px;
+  width: 6px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--ink3);
+}
+
+/* ---- Stats ------------------------------------------------------------------- */
+
+.bfh-assist__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+  align-self: stretch;
+}
+
+.bfh-assist__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: var(--hairline) solid var(--b);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.bfh-assist__statlabel {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-small);
+  color: var(--ink2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bfh-assist__statvalue {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- Follow-ups ------------------------------------------------------------- */
+
+.bfh-assist__followups {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  margin: 0 -10px;
+  padding: 8px 0 0;
+  border-top: var(--hairline) solid var(--b);
+  list-style: none;
+}
+
+.bfh-assist__followup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body-sm);
+  line-height: 1.4;
+  text-align: left;
+  color: var(--ink2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-micro) var(--ease-out-soft),
+    color var(--duration-micro) var(--ease-out-soft);
+}
+.bfh-assist__followup svg {
+  flex: none;
+  color: var(--ink3);
+  transition: transform var(--duration-transform) var(--ease-out-soft);
+}
+.bfh-assist__followup:hover {
+  background: var(--surface-fill);
+  color: var(--ink);
+}
+.bfh-assist__followup:hover svg {
+  transform: translateX(2px);
+}
+
+/* ---- Thinking ---------------------------------------------------------------- */
+
+.bfh-assist__thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  animation: bfh-assist-rise 360ms var(--ease-out-soft) both;
+}
+
+/* A soft ink orb that breathes: the panel's one sign of life while it works. */
+.bfh-assist__orb {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgb(var(--ink-c) / 0.55), rgb(var(--ink-c)) 70%);
+  animation: bfh-assist-breathe 1.6s ease-in-out infinite alternate;
+}
+.bfh-assist__orb::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: rgb(var(--ink-c) / 0.08);
+  animation: bfh-assist-breathe 1.6s ease-in-out infinite alternate-reverse;
+}
+@keyframes bfh-assist-breathe {
+  from {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* The status line shimmers: a band of full ink passes over muted text, so it
+   reads as working without a spinner. Each new step rises in. */
+.bfh-assist__thinkingtext {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink3);
+  background: linear-gradient(
+      100deg,
+      var(--ink3) 0%,
+      var(--ink3) 38%,
+      var(--ink) 50%,
+      var(--ink3) 62%,
+      var(--ink3) 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    bfh-assist-shimmer 1.8s linear infinite,
+    bfh-assist-rise 320ms var(--ease-out-soft) both;
+}
+@keyframes bfh-assist-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* Used by the confirmation cards while they save. */
 .bfh-assist__dots {
   display: flex;
   align-items: center;
@@ -349,7 +625,6 @@
 .bfh-assist__dots span:nth-child(3) {
   animation-delay: 0.4s;
 }
-
 @keyframes bfh-assist-pulse {
   0%,
   100% {
@@ -360,119 +635,211 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bfh-assist__dots span {
-    animation: none;
-    opacity: 0.6;
-  }
-}
+/* ---- Error ------------------------------------------------------------------- */
 
-/* ---- Error ---------------------------------------------------------------- */
+.bfh-assist__failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  align-self: stretch;
+  padding: 10px 10px 10px 14px;
+  border: var(--hairline) solid var(--b);
+  border-radius: 14px;
+  background: var(--card);
+}
 
 .bfh-assist__error {
   margin: 0;
-  font-size: var(--fs-small);
-  line-height: 1.5;
-  color: var(--ink2);
+  font-size: var(--fs-body-sm);
+  line-height: 1.45;
+  color: var(--ink);
 }
 
 .bfh-assist__retry {
-  padding: 5px 10px;
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
   border: var(--hairline) solid var(--b2);
-  border-radius: var(--radius-xs);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--fs-caption);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-micro);
-  color: var(--ink2);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
   cursor: pointer;
-  transition: color var(--duration-micro) var(--ease-out-soft);
+  transition: background-color var(--duration-micro) var(--ease-out-soft);
 }
 .bfh-assist__retry:hover {
-  color: var(--ink);
+  background: var(--surface-fill);
 }
 
-/* ---- Input ---------------------------------------------------------------- */
+/* A system line belongs to neither side of the conversation, so it sits
+   centred between the turns it separates. */
+.bfh-assist__system {
+  margin: 0 auto;
+  font-size: var(--fs-small);
+  color: var(--ink3);
+  text-align: center;
+}
 
-.bfh-assist__inputrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* ---- Composer ---------------------------------------------------------------- */
+
+.bfh-assist__composer {
   flex: none;
-  padding: 12px 16px;
-  border-top: var(--hairline) solid var(--b);
+  padding: 4px 12px 10px;
+}
+
+/* One rounded field holding the text, the books it answers from, the mic and
+   send. It lifts a little when focused, a ring of ink at low alpha. */
+.bfh-assist__box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px 10px 14px;
+  border: var(--hairline) solid var(--b2);
+  border-radius: 18px;
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 10px 24px -18px rgb(0 0 0 / 0.25);
+  cursor: text;
+  transition:
+    border-color var(--duration-micro) var(--ease-out-soft),
+    box-shadow var(--duration-shadow) var(--ease-out-soft);
+}
+.bfh-assist__box:focus-within,
+.bfh-assist__box[data-listening] {
+  border-color: rgb(var(--ink-c) / 0.4);
+  box-shadow:
+    0 0 0 3px rgb(var(--ink-c) / 0.05),
+    0 14px 32px -18px rgb(0 0 0 / 0.3);
 }
 
 .bfh-assist__input {
-  flex: 1;
-  min-width: 0;
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  max-height: 120px;
+  margin: 0;
+  padding: 0 4px 0 0;
   border: 0;
   background: transparent;
   font-family: var(--font-sans);
-  font-size: var(--fs-body-sm);
+  font-size: var(--fs-body);
+  line-height: 1.5;
   color: var(--ink);
+  caret-color: var(--ink);
   outline: none;
+  resize: none;
+  overflow-y: auto;
 }
 .bfh-assist__input::placeholder {
   color: var(--ink3);
 }
 
-.bfh-assist__send {
+.bfh-assist__tools {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: text;
+}
+
+.bfh-assist__toolsend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Business | Personal: small, the context the question is asked in. */
+.bfh-assist__sides {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: -4px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-fill);
+}
+
+.bfh-assist__side {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--invert-bg);
-  color: var(--invert-fg);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink3);
   cursor: pointer;
-  transition: opacity 0.15s var(--ease-out-soft);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-micro) var(--ease-out-soft),
+    color var(--duration-micro) var(--ease-out-soft),
+    box-shadow var(--duration-micro) var(--ease-out-soft);
 }
-.bfh-assist__send:disabled {
-  background: var(--b2);
-  opacity: 0.5;
-  cursor: not-allowed;
+.bfh-assist__side:hover {
+  color: var(--ink);
+}
+.bfh-assist__side[aria-checked='true'] {
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 var(--hairline) var(--b);
+  cursor: default;
 }
 
-/* ---- Dictation -------------------------------------------------------------- */
-
-/* Outlined at rest so the send button keeps the row's emphasis; filled while
-   listening, because then the microphone is what the panel is doing. */
-.bfh-assist__mic {
-  position: relative;
-  display: flex;
+.bfh-assist__context {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 28px;
+  gap: 6px;
   height: 28px;
-  border: var(--hairline) solid var(--b2);
+  margin-left: -4px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
+  background: var(--surface-fill);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink2);
+}
+
+.bfh-assist__mic,
+.bfh-assist__send {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-micro) var(--ease-out-soft),
+    color var(--duration-micro) var(--ease-out-soft),
+    transform var(--duration-transform) var(--ease-out-soft);
+}
+
+.bfh-assist__mic {
   background: transparent;
   color: var(--ink2);
-  cursor: pointer;
-  transition:
-    background-color 0.15s var(--ease-out-soft),
-    border-color 0.15s var(--ease-out-soft),
-    color 0.15s var(--ease-out-soft);
 }
-
 .bfh-assist__mic:hover {
+  background: var(--surface-fill);
   color: var(--ink);
-  border-color: var(--ink3);
 }
-
 /* Filled while the mic is open, because then the microphone is what the
    panel is doing. The ring pulses slowly while it waits for a voice and
    quickly once it hears one, so the person can tell the two apart. */
 .bfh-assist__mic[data-status='listening'],
 .bfh-assist__mic[data-status='recording'],
 .bfh-assist__mic[data-status='processing'] {
-  border-color: var(--invert-bg);
   background: var(--invert-bg);
   color: var(--invert-fg);
 }
@@ -481,8 +848,28 @@
 .bfh-assist__mic[data-status='offline'],
 .bfh-assist__mic[data-status='nomic'],
 .bfh-assist__mic[data-status='error'] {
-  border-style: dashed;
   color: var(--ink3);
+}
+
+/* Send waits in grey and comes forward, filled, the moment there is
+   something to send. */
+.bfh-assist__send {
+  background: var(--surface-fill);
+  color: var(--ink3);
+}
+.bfh-assist__send[data-ready] {
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+}
+.bfh-assist__send:disabled {
+  cursor: default;
+}
+.bfh-assist__send[data-ready]:hover {
+  transform: translateY(-1px);
+}
+.bfh-assist__send:active:not(:disabled),
+.bfh-assist__mic:active {
+  transform: scale(0.9);
 }
 
 @keyframes bfh-micring {
@@ -498,7 +885,6 @@
     transform: rotate(360deg);
   }
 }
-
 @media (prefers-reduced-motion: no-preference) {
   .bfh-assist__mic[data-status='listening'] {
     animation: bfh-micring 1.5s ease infinite;
@@ -511,17 +897,17 @@
   }
 }
 
-/* What the microphone is doing, in words, under the input. */
+.bfh-assist__fineprint,
 .bfh-assist__voicestatus {
-  flex: none;
-  margin: 0;
-  padding: 0 16px 10px;
-  /* Several of these are full sentences, so they read in sentence case. */
-  font-family: var(--font-sans);
-  font-size: var(--fs-small);
-  font-weight: var(--weight-medium);
+  margin: 8px 0 0;
+  font-size: var(--fs-caption);
+  line-height: 1.4;
   color: var(--ink3);
-  animation: bfh-confirm-in 200ms var(--ease-sheet) both;
+  text-align: center;
+}
+.bfh-assist__voicestatus {
+  font-weight: var(--weight-medium);
+  animation: bfh-assist-rise 240ms var(--ease-out-soft) both;
 }
 /* A stop that needs the person to do something reads in ink, not grey. */
 .bfh-assist__voicestatus[data-status='blocked'],
@@ -531,44 +917,136 @@
   color: var(--ink);
 }
 
-/* ---- Bottom sheet on a phone ------------------------------------------------ */
+/* ---- Focus ------------------------------------------------------------------- */
+
+.bfh-assist__headbtn:focus-visible,
+.bfh-assist__side:focus-visible,
+.bfh-assist__suggestion:focus-visible,
+.bfh-assist__followup:focus-visible,
+.bfh-assist__chip:focus-visible,
+.bfh-assist__retry:focus-visible,
+.bfh-assist__mic:focus-visible,
+.bfh-assist__send:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---- Bottom sheet on a phone -------------------------------------------------- */
 
 @media (max-width: 767px) {
   .bfh-assist {
+    --assist-pad: 16px;
+    display: grid;
     place-items: end stretch;
+    pointer-events: auto;
   }
+
+  .bfh-assist__scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: rgb(10 10 10 / 0.36);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: bfh-assist-fade 300ms var(--ease-out-soft) both;
+  }
+  .bfh-assist[data-closing] .bfh-assist__scrim {
+    animation: bfh-assist-fade 240ms var(--ease-exit) reverse both;
+  }
+
   .bfh-assist__panel {
+    position: relative;
+    inset: auto;
     width: 100%;
-    max-width: 100%;
-    max-height: 90vh;
-    border-right: 0;
-    border-bottom: 0;
-    border-left: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    max-height: 92dvh;
+    border-width: var(--hairline) 0 0;
+    border-radius: var(--assist-radius) var(--assist-radius) 0 0;
     animation: bfh-sheet-up var(--duration-sheet-mobile) var(--ease-sheet) both;
   }
+  .bfh-assist[data-closing] .bfh-assist__panel {
+    animation: bfh-assist-sheet-down 260ms var(--ease-exit) both;
+  }
+
   .bfh-assist__grip {
     display: block;
     flex: none;
-    width: 32px;
+    width: 36px;
     height: 4px;
-    margin: 12px auto 0;
+    margin: 8px auto 0;
     border-radius: var(--radius-pill);
     background: var(--b2);
   }
+
+  .bfh-assist__head {
+    min-height: 52px;
+  }
+  .bfh-assist__headbtn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bfh-assist__suggest {
+    flex: none;
+    gap: 22px;
+    padding-top: 8px;
+  }
+  .bfh-assist__hellotitle {
+    font-size: 22px;
+  }
+
+  .bfh-assist__composer {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .bfh-assist__mic,
+  .bfh-assist__send {
+    width: 38px;
+    height: 38px;
+  }
 }
 
-/* A system line belongs to neither side of the conversation, so it is not a
-   bubble, it sits centred between the turns it separates. */
-.bfh-assist__system {
-  margin: 8px auto;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label-lg);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-micro);
-  color: var(--ink3);
-  text-align: center;
+/* On the narrowest phones the switch keeps its icons and drops the words. */
+@media (max-width: 400px) {
+  .bfh-assist__sidelabel {
+    display: none;
+  }
+  .bfh-assist__side {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@keyframes bfh-assist-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bfh-assist-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Nothing slides or blurs for anyone who has asked for less motion; the
+   panel and the answers simply appear. */
+@media (prefers-reduced-motion: reduce) {
+  .bfh-assist__panel,
+  .bfh-assist__scrim,
+  .bfh-assist__reply > *,
+  .bfh-assist__ask,
+  .bfh-assist__hello,
+  .bfh-assist__group,
+  .bfh-assist__thinking,
+  .bfh-assist__orb,
+  .bfh-assist__orb::after {
+    filter: none;
+  }
+  .bfh-assist__thinkingtext {
+    -webkit-text-fill-color: currentColor;
+    background: none;
+  }
 }
 
 /* ==========================================================================
@@ -654,8 +1132,7 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--weight-medium);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--ink3);
 }
 
@@ -722,7 +1199,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
   color: var(--ink3);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -814,7 +1290,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
   letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
   color: var(--ink3);
 }
 
@@ -980,284 +1455,232 @@
 }
 
 /* ==========================================================================
-   Conversation polish
+   Confirm cards, Sidekick register. The assistant hands over a small,
+   finished preview: what it is, the figure, the details in a labelled
+   list, and two compact buttons on the right. Later in the file, so these
+   settle the earlier rules without rewriting them.
    ========================================================================== */
 
-/* ---- Empty state: what this is for, then what to try ---------------------- */
+.bfh-confirm {
+  animation: bfh-confirm-rise 420ms var(--ease-sheet) both;
+}
+@keyframes bfh-confirm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
 
-.bfh-assist__hello {
-  margin-bottom: 6px;
+.bfh-confirm__card {
+  padding: 12px 14px 14px;
+  border: var(--hairline) solid var(--b);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.22);
 }
-.bfh-assist__hellotitle {
-  margin: 0;
-  font-size: 17px;
-  font-weight: var(--weight-semibold);
-  letter-spacing: -0.015em;
-  color: var(--ink);
+
+.bfh-confirm__head {
+  margin: -4px -6px 0 0;
 }
-.bfh-assist__hellobody {
-  margin: 4px 0 0;
-  max-width: 46ch;
-  font-size: var(--fs-body-sm);
-  line-height: 1.55;
+.bfh-confirm__eyebrow {
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
   color: var(--ink2);
 }
+.bfh-confirm__badge {
+  padding: 1px 7px;
+  border: 0;
+  background: var(--btn-tint);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  color: var(--ink2);
+}
+.bfh-confirm__close {
+  width: 28px;
+  height: 28px;
+}
 
-/* The eyebrows separate the two groups; the second needs air above it. */
-.bfh-assist__suggest .bfh-assist__eyebrow + .bfh-assist__suggestion {
-  margin-top: 0;
-}
-.bfh-assist__examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.bfh-assist__suggestion + .bfh-assist__eyebrow {
+.bfh-confirm__details {
+  gap: 12px;
   margin-top: 10px;
 }
-
-/* ---- Answers -------------------------------------------------------------- */
-
-/* Lists get the dash the prompt asks the model to write, rather than nothing
-   at all, the browser bullet was being reset away. */
-.ai-text ul {
-  list-style: none;
-  padding-left: 0;
-}
-.ai-text ul li {
-  position: relative;
-  padding-left: 14px;
+.bfh-confirm__icon {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--btn-tint);
   color: var(--ink);
 }
-.ai-text ul li::before {
-  content: '–';
-  position: absolute;
-  left: 0;
-  color: var(--ink3);
-}
-
-/* Stat tiles share the row evenly instead of wrapping one onto a line of
-   its own. */
-.bfh-assist__stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  align-self: stretch;
-}
-.bfh-assist__stat {
-  min-width: 0;
-}
-.bfh-assist__statvalue {
-  overflow: hidden;
-  font-family: var(--font-sans);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.bfh-assist__thinking {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--fs-small);
-  color: var(--ink3);
-}
-
-/* A fresh answer settles in rather than appearing all at once. */
-.bfh-assist__reply,
-.bfh-assist__ask {
-  animation: bfh-confirm-in 280ms var(--ease-sheet) both;
-}
-
-/* ---- Composer -------------------------------------------------------------- */
-
-.bfh-assist__inputrow {
-  align-items: flex-end;
-}
-.bfh-assist__input {
-  display: block;
-  max-height: 120px;
-  padding: 5px 0;
-  resize: none;
-  overflow-y: auto;
-  line-height: 1.45;
-}
-.bfh-assist__send,
-.bfh-assist__mic {
-  margin-bottom: 1px;
-}
-/* Mic and send are one pair: the same circle, side by side, on one baseline. */
-.bfh-assist__send,
-.bfh-assist__mic {
-  width: 36px;
-  height: 36px;
-}
-.bfh-assist__send {
-  transition:
-    opacity 0.15s var(--ease-out-soft),
-    transform 120ms var(--ease-out-soft);
-}
-.bfh-assist__send:active:not(:disabled) {
-  transform: scale(0.92);
-}
-
-@media (max-width: 767px) {
-  .bfh-assist__send,
-  .bfh-assist__mic {
-    width: 40px;
-    height: 40px;
-  }
-  .bfh-assist__new,
-  .bfh-assist__headright .bfh-iconaction {
-    min-width: 40px;
-    min-height: 40px;
-  }
-}
-
-/* ==========================================================================
-   Header, who is answering, from which books, and the two ways out
-   ========================================================================== */
-
-.bfh-assist__head {
-  height: auto;
-  min-height: 60px;
-  padding: 10px 10px 10px 16px;
-  gap: 10px;
-}
-
-.bfh-assist__brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-/* The logomark is its own dark badge with a hairline edge, so it needs no
-   frame or fill here and reads on both themes as it does in the sidebar. */
-.bfh-assist__mark {
-  display: block;
-  flex: none;
-  width: 32px;
-  height: 32px;
-}
-
-.bfh-assist__titles {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.bfh-assist__title {
-  font-size: var(--fs-body);
+.bfh-confirm__name {
+  font-size: 15px;
   font-weight: var(--weight-semibold);
   letter-spacing: -0.01em;
-  line-height: 1.25;
-  color: var(--ink);
 }
-
-.bfh-assist__subtitle {
-  overflow: hidden;
-  font-size: var(--fs-small);
-  line-height: 1.3;
-  color: var(--ink3);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.bfh-assist__headright {
-  flex: none;
-  gap: 4px;
-}
-
-/* Business | Personal, the same segmented look as the rest of the app. */
-.bfh-assist__sides {
-  display: inline-flex;
-  gap: 2px;
-  margin-right: 4px;
-  padding: 3px;
-  border: var(--hairline) solid var(--b);
-  border-radius: var(--radius-pill);
-  background: var(--surface-fill);
-}
-
-.bfh-assist__side {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
+.bfh-confirm__meta {
   font-family: var(--font-sans);
-  font-size: var(--fs-small);
-  font-weight: var(--weight-medium);
-  color: var(--ink3);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-micro) var(--ease-out-soft),
-    color var(--duration-micro) var(--ease-out-soft),
-    box-shadow var(--duration-micro) var(--ease-out-soft);
+  font-size: 13px;
+  letter-spacing: 0;
 }
-.bfh-assist__side:hover {
-  color: var(--ink);
+.bfh-confirm__amount {
+  font-size: 17px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
 }
-.bfh-assist__side[aria-checked='true'] {
-  background: var(--bg);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 1px var(--b);
-  cursor: default;
+.bfh-confirm__amount[data-tone='pos'] {
+  color: var(--pos);
 }
 
-.bfh-assist__headbtn {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
+/* The details as an inset grouped list: label left, value right, one
+   hairline between rows. Nothing is cut short to fit one line. */
+.bfh-confirm__fields,
+.bfh-recordcard__diff {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink2);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-micro) var(--ease-out-soft),
-    color var(--duration-micro) var(--ease-out-soft);
+  border-radius: 12px;
+  background: var(--btn-tint);
 }
-.bfh-assist__headbtn:hover {
-  background: var(--surface-fill);
+.bfh-confirm__field,
+.bfh-recordcard__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.bfh-confirm__field + .bfh-confirm__field,
+.bfh-recordcard__row + .bfh-recordcard__row {
+  border-top: var(--hairline) solid rgb(var(--ink-c) / 0.08);
+}
+.bfh-confirm__field dt,
+.bfh-recordcard__row dt {
+  flex: none;
+  color: var(--ink3);
+}
+.bfh-confirm__field dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
   color: var(--ink);
 }
-.bfh-assist__headbtn:active,
-.bfh-assist__side:active {
-  transform: scale(0.95);
+
+.bfh-recordcard__choices {
+  border: 0;
+  border-radius: 12px;
+  background: var(--btn-tint);
 }
-.bfh-assist__headbtn:focus-visible,
-.bfh-assist__side:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.bfh-recordcard__choices li + li {
+  border-top: var(--hairline) solid rgb(var(--ink-c) / 0.08);
+}
+.bfh-recordcard__ask {
+  margin-top: 6px;
+  margin-bottom: 10px;
 }
 
-/* On a phone the switch keeps its icons and drops the words, so the title
-   and the two buttons never have to wrap. */
-@media (max-width: 480px) {
-  .bfh-assist__sidelabel {
-    display: none;
-  }
-  .bfh-assist__side {
-    width: 34px;
-    height: 30px;
-    padding: 0;
-    justify-content: center;
-  }
+.bfh-confirm__note {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Two compact buttons, right-aligned, in the app's button materials. */
+.bfh-confirm__actions {
+  justify-content: flex-end;
+  min-height: 36px;
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
+}
+.bfh-confirm__edit,
+.bfh-confirm__save {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--btn-radius);
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  transition:
+    transform 420ms var(--nav-spring, var(--ease-out-soft)),
+    background-color var(--duration-micro) var(--ease-out-soft);
+}
+.bfh-confirm__edit:active,
+.bfh-confirm__save:active {
+  transform: scale(0.95);
+  transition-duration: 100ms;
+}
+.bfh-confirm__edit {
+  background: var(--btn-tile-bg);
+  box-shadow: var(--btn-tile-edge);
+  color: var(--ink);
+}
+.bfh-confirm__edit:hover {
+  background: var(--btn-tile-hover);
+}
+.bfh-confirm__save {
+  background: var(--btn-primary-bg);
+  box-shadow: var(--btn-primary-edge);
+  color: var(--invert-fg);
+}
+.bfh-confirm__save:hover {
+  background: var(--btn-primary-hover);
+  opacity: 1;
+}
+.bfh-confirm__saving {
+  flex: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.bfh-confirm__saveall {
+  min-height: 40px;
+  border-radius: var(--btn-radius);
+  background: var(--btn-primary-bg);
+  box-shadow: var(--btn-primary-edge);
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+}
+
+.bfh-confirm__saved {
+  font-size: 14px;
+}
+.bfh-confirm__saved svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--pos-bg);
+  color: var(--pos);
 }
 
 @media (max-width: 767px) {
-  .bfh-assist__head {
-    padding-top: 6px;
+  .bfh-confirm__edit,
+  .bfh-confirm__save {
+    min-height: 40px;
+    padding: 0 16px;
   }
-  .bfh-assist__headbtn {
-    width: 40px;
-    height: 40px;
-  }
+}
+
+/* A long title wraps to a second line rather than losing its end. */
+.bfh-confirm__card .bfh-confirm__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.bfh-confirm__field,
+.bfh-recordcard__row {
+  min-height: 36px;
+  padding: 7px 0;
 }

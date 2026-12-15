@@ -1,0 +1,582 @@
+/* ==========================================================================
+   Wallet, accounts held the way a phone wallet holds cards
+
+   A stack of cards, each showing its top strip. Tap one and it rises to the
+   top while the rest tuck into a pile; its details open beside it (desktop)
+   or under it (phone). The cards are physical objects, so they keep their
+   own finish in either theme: monochrome materials, never brand colour.
+   ========================================================================== */
+
+.bfh-wallet__head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.bfh-wallet__headactions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bfh-wallet__headactions .bfh-btn-ghost {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border-style: solid;
+  border-color: var(--b);
+  background: var(--bg);
+}
+
+/* ---- Totals --------------------------------------------------------------- */
+
+.bfh-wallet__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 0;
+}
+.bfh-wallet__totals div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bfh-wallet__totals dt {
+  font-size: var(--fs-small);
+  color: var(--ink2);
+}
+.bfh-wallet__totals dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ---- Stack and side panel ----------------------------------------------------- */
+
+.bfh-wallet__main {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 440px);
+  align-items: start;
+  gap: 48px;
+}
+
+.bfh-wallet__hint {
+  max-width: 40ch;
+  margin: 8px 0 0;
+  font-size: var(--fs-body-sm);
+  line-height: 1.55;
+  color: var(--ink3);
+}
+
+@media (max-width: 1023px) {
+  .bfh-wallet__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .bfh-wstack {
+    max-width: 440px;
+    width: 100%;
+  }
+}
+
+.bfh-wstack {
+  position: relative;
+  transition: height 560ms var(--ease-sheet);
+}
+
+/* Each card is a button laid out from the top of the stack. Its place and
+   size come from --y and --s, so moving between the stack and the pile is
+   one transform the browser animates. */
+.bfh-wstack__card {
+  --lift: 0px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(calc(var(--y) + var(--lift))) scale(var(--s));
+  transform-origin: 50% 0;
+  transition:
+    transform 560ms var(--ease-sheet),
+    clip-path 560ms var(--ease-sheet),
+    filter 400ms var(--ease-out-soft);
+  /* The stack deals in once, on arrival. */
+  animation: bfh-wstack-in 700ms var(--ease-sheet) backwards;
+}
+.bfh-wstack__card:nth-child(2) { animation-delay: 50ms; }
+.bfh-wstack__card:nth-child(3) { animation-delay: 100ms; }
+.bfh-wstack__card:nth-child(4) { animation-delay: 150ms; }
+.bfh-wstack__card:nth-child(n + 5) { animation-delay: 200ms; }
+
+@keyframes bfh-wstack-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--y) + 40px)) scale(var(--s));
+  }
+}
+
+/* In the stack, a card under the pointer rises a little out of its slot. */
+@media (hover: hover) {
+  .bfh-wstack:not([data-open]) .bfh-wstack__card:hover {
+    --lift: -10px;
+  }
+}
+
+/* The pile only shows each card's top edge. */
+.bfh-wstack__card[data-pile] {
+  clip-path: inset(0 0 calc(100% - var(--slice)) 0 round 18px 18px 0 0);
+  filter: brightness(0.92);
+}
+.bfh-wstack__card[data-pile]:hover {
+  filter: brightness(1);
+}
+
+.bfh-wstack__card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---- The card face ------------------------------------------------------------ */
+
+.bfh-wcard {
+  --card-fg: #f5f5f7;
+  --card-fg-soft: rgb(245 245 247 / 0.62);
+  --card-face: linear-gradient(160deg, #2c2c31 0%, #111113 55%, #0a0a0b 100%);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 16px 18px 16px;
+  border-radius: 18px;
+  background: var(--card-face);
+  color: var(--card-fg);
+  text-align: left;
+  overflow: hidden;
+  /* A hairline highlight on the top edge, a soft shadow cast upward onto the
+     card behind (that is what separates cards in a stack), and the ground
+     shadow beneath. */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.06),
+    0 -6px 18px -10px rgb(0 0 0 / 0.35),
+    0 18px 36px -18px rgb(0 0 0 / 0.45);
+}
+
+/* The specular band that sells it as a material, not a rectangle. */
+.bfh-wcard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(118deg, transparent 32%, rgb(255 255 255 / 0.09) 46%, transparent 60%);
+  pointer-events: none;
+}
+
+.bfh-wcard[data-tone='titanium'] {
+  --card-fg: #1a1a1c;
+  --card-fg-soft: rgb(26 26 28 / 0.6);
+  --card-face:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #f4f4f2 0%, #dcdcd8 55%, #c9c9c5 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 -6px 18px -10px rgb(0 0 0 / 0.22),
+    0 18px 36px -18px rgb(0 0 0 / 0.35);
+}
+.bfh-wcard[data-tone='graphite'] {
+  --card-face: linear-gradient(160deg, #5c5d63 0%, #3a3b40 55%, #2b2c30 100%);
+}
+.bfh-wcard[data-tone='pearl'] {
+  --card-fg: #141416;
+  --card-fg-soft: rgb(20 20 22 / 0.55);
+  --card-face: linear-gradient(160deg, #ffffff 0%, #f3f3f4 60%, #e9e9eb 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.1),
+    0 -6px 18px -10px rgb(0 0 0 / 0.2),
+    0 18px 36px -18px rgb(0 0 0 / 0.3);
+}
+.bfh-wcard[data-tone='slate'] {
+  --card-face: linear-gradient(160deg, #767a84 0%, #50545d 55%, #3e424a 100%);
+}
+.bfh-wcard[data-tone='titanium']::after,
+.bfh-wcard[data-tone='pearl']::after {
+  background: linear-gradient(118deg, transparent 32%, rgb(255 255 255 / 0.55) 46%, transparent 60%);
+}
+
+.bfh-wcard__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bfh-wcard__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.bfh-wcard__logo {
+  display: block;
+  flex: none;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.15);
+}
+.bfh-wcard__logo > * {
+  display: block;
+}
+
+.bfh-wcard__name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bfh-wcard__figure {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+.bfh-wcard__label {
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  color: var(--card-fg-soft);
+}
+.bfh-wcard__value {
+  font-size: 17px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bfh-wcard__bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--card-fg-soft);
+}
+.bfh-wcard__digits {
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--card-fg);
+  opacity: 0.85;
+}
+
+/* ---- Details under / beside the chosen card ---------------------------------- */
+
+.bfh-wdetail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: bfh-wdetail-in 520ms var(--ease-out-soft) 120ms both;
+}
+@keyframes bfh-wdetail-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+
+.bfh-wdetail__figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bfh-wdetail__label {
+  font-size: var(--fs-small);
+  color: var(--ink2);
+}
+.bfh-wdetail__value {
+  font-size: 34px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.bfh-wdetail__usage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bfh-wdetail__track {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-fill);
+  overflow: hidden;
+}
+.bfh-wdetail__fill {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  background: var(--ink);
+  transform-origin: left;
+  animation: bfh-wdetail-fill 900ms var(--ease-out-soft) 260ms both;
+}
+@keyframes bfh-wdetail-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.bfh-wdetail__line,
+.bfh-wdetail__fresh {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  line-height: 1.5;
+  color: var(--ink2);
+}
+.bfh-wdetail__fresh {
+  color: var(--ink3);
+}
+.bfh-wdetail__fresh[data-stale] {
+  color: var(--ink);
+}
+
+/* Three round actions with their names beneath. */
+.bfh-wdetail__actions {
+  display: flex;
+  gap: 20px;
+  padding: 4px 0;
+}
+.bfh-wdetail__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bfh-wdetail__actionicon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-fill);
+  color: var(--ink);
+  transition:
+    background-color var(--duration-micro) var(--ease-out-soft),
+    transform 160ms var(--ease-out-soft);
+}
+.bfh-wdetail__action:hover .bfh-wdetail__actionicon {
+  background: var(--b);
+}
+.bfh-wdetail__action:active .bfh-wdetail__actionicon {
+  transform: scale(0.92);
+}
+.bfh-wdetail__action:focus-visible {
+  outline: none;
+}
+.bfh-wdetail__action:focus-visible .bfh-wdetail__actionicon {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.bfh-wdetail__activity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: var(--hairline) solid var(--b);
+}
+.bfh-wdetail__heading {
+  margin: 0 0 4px;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+}
+.bfh-wdetail__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bfh-wdetail__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 0;
+}
+.bfh-wdetail__list li + li {
+  border-top: var(--hairline) solid var(--b);
+}
+.bfh-wdetail__desc {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bfh-wdetail__title {
+  overflow: hidden;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bfh-wdetail__date {
+  font-size: var(--fs-small);
+  color: var(--ink3);
+}
+.bfh-wdetail__amount {
+  flex: none;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ---- Methods not tracked yet ------------------------------------------------ */
+
+.bfh-wallet__subtitle {
+  margin: 0 0 8px;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+}
+
+.bfh-wallet__otherlist {
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--hairline) solid var(--b);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.bfh-wallet__otherlist li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+}
+.bfh-wallet__otherlist li + li {
+  border-top: var(--hairline) solid var(--b);
+}
+.bfh-wallet__othername {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-body-sm);
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bfh-wallet__action {
+  min-height: 32px;
+  padding: 0 12px;
+  border: var(--hairline) solid var(--b);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-micro) var(--ease-out-soft),
+    border-color var(--duration-micro) var(--ease-out-soft),
+    color var(--duration-micro) var(--ease-out-soft);
+}
+.bfh-wallet__action:hover {
+  border-color: var(--b2);
+  background: var(--surface-fill);
+  color: var(--ink);
+}
+.bfh-wallet__action:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---- Forms ------------------------------------------------------------------ */
+
+/* Four kinds do not fit one row on a phone; they wrap two by two. */
+.bfh-wallet__kinds {
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  .bfh-wallet__kinds .bfh-segment__option {
+    flex: 1 1 calc(50% - 4px);
+  }
+}
+
+.bfh-wallet__estimate {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--ink2);
+}
+.bfh-wallet__estimate strong {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .bfh-wallet__totals {
+    gap: 12px 28px;
+  }
+  .bfh-wallet__totals dd {
+    font-size: 20px;
+  }
+  .bfh-wallet__action {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfh-wdetail,
+  .bfh-wdetail__fill {
+    filter: none;
+  }
+}
+
+/* In the pile a card is only an edge: its contents fade so no half-cut logo
+   or word peeks out of the slice. */
+.bfh-wcard > * {
+  transition: opacity 300ms var(--ease-out-soft);
+}
+.bfh-wstack__card[data-pile] .bfh-wcard > * {
+  opacity: 0;
+}

@@ -1,4 +1,4 @@
-import { IconCheck, IconDownload, IconFileTypeCsv, IconFileTypeXls } from '@tabler/icons-react'
+import { IconCheck, IconDownload, IconFileTypeCsv, IconFileTypeXls } from '../components/icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
