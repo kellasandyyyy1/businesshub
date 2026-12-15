@@ -11,6 +11,9 @@ import { BreakpointProvider } from './context/BreakpointContext.jsx'
 import { ProfileProvider } from './context/ProfileContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import { initDb } from './db/db.js'
+// Imported for its side effect: starts listening for the browser's one-time
+// install prompt now, before the database opens and the app renders.
+import './hooks/usePWAInstall.js'
 
 // Open IndexedDB (writing first-run defaults if new) before the app paints, so pages
 // never have to render an "is the database ready?" state.

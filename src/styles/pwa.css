@@ -180,6 +180,88 @@
   color: var(--ink3);
 }
 
+/* ---- Settings install card ----------------------------------------------- */
+
+.bfh-installcard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: var(--hairline) solid var(--b);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+/* Phone: it shares one block with the section list below it. */
+.bfh-installcard + .bfh-settingslist {
+  margin-top: 10px;
+}
+
+.bfh-installcard__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 var(--hairline) var(--b);
+}
+
+.bfh-installcard__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bfh-installcard__title {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.bfh-installcard__sub {
+  margin: 2px 0 0;
+  font-size: var(--fs-caption);
+  line-height: 1.45;
+  color: var(--ink2);
+}
+
+.bfh-installcard__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity var(--duration-micro) var(--ease-out-soft);
+}
+.bfh-installcard__go:hover {
+  opacity: 0.88;
+}
+.bfh-installcard__go:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .bfh-installcard {
+    flex-wrap: wrap;
+  }
+  .bfh-installcard__go {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
 /* ---- The About row -------------------------------------------------------- */
 
 .bfh-installrow {

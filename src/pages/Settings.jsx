@@ -6,6 +6,7 @@ import AppearanceSection from '../components/settings/AppearanceSection'
 import BusinessSection from '../components/settings/BusinessSection'
 import CategoriesSection from '../components/settings/CategoriesSection'
 import DataSection from '../components/settings/DataSection'
+import InstallCard from '../components/settings/InstallCard'
 import NotificationsSection from '../components/settings/NotificationsSection'
 import PaymentMethodsSection from '../components/settings/PaymentMethodsSection'
 import TransfersSection from '../components/settings/TransfersSection'
@@ -70,6 +71,7 @@ export default function Settings() {
       return (
         <div className="bfh-page">
           <div className="bfh-block">
+            <InstallCard />
             <ul className="bfh-settingslist">
               {SECTIONS.map((item) => (
                 <li key={item.id}>
@@ -105,6 +107,7 @@ export default function Settings() {
 
   return (
     <div className="bfh-page">
+      <InstallCard block />
       <div className="bfh-block bfh-settings__grid">
         <aside className="bfh-reportnav" aria-label="Settings sections">
           <div className="bfh-reportnav__list">
